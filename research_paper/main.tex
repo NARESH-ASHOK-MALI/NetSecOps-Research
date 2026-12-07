@@ -4,13 +4,62 @@
 \usetikzlibrary{positioning,arrows.meta}
 \pgfplotsset{compat=1.17}
 \title{NetSecOps: Adaptive Model Switching for Streaming Fraud Detection under Selective Human Feedback}
-\author{\IEEEauthorblockN{Tejas Santosh Nalawade, Naresh Mali, Sahil Khamkar,\\
-Hitesh Khare, Payal Wankhade}
-\IEEEauthorblockA{Department of Computer Engineering, Dr. D. Y. Patil Institute of Technology\\
-Pimpri, Pune, India\\
-\texttt{23510720.dit@dypvp.edu.in, 23510762.dit@dypvp.edu.in}\\
-\texttt{23510268.dit@dypvp.edu.in, 23510739.dit@dypvp.edu.in}\\
-\texttt{payal.wankhade@dypvp.edu.in} (Assistant Professor)}}
+\author{%
+\begin{tabular}{@{}c@{}c@{}c@{}}
+%
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Tejas Santosh Nalawade\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510720.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Naresh Mali\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510762.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Sahil Khamkar\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510268.dit@dypvp.edu.in}
+\end{minipage}
+%
+\end{tabular}
+\\[1.2em]
+%
+\begin{tabular}{@{}c@{\hspace{0.013\textwidth}}c@{}}
+%
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Hitesh Khare\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510739.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Payal Wankhade\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{payal.wankhade@dypvp.edu.in}\\
+    Assistant Professor
+\end{minipage}
+%
+\end{tabular}
+}
 \begin{document}\maketitle
 \begin{abstract}
 Replacing a fraud model requires evidence about transactions that the incumbent may never flag. NetSecOps allocates part of a fixed investigation budget to disagreements between active and challenger rankings, uses verified outcomes to estimate the difference in fraud capture, and gates model replacement on statistical evidence. We evaluate this lifecycle using chronological replays of two historical datasets, controlled simulations of changing fraud mechanisms, and a local service demonstration. Across 100 audit trajectories per historical policy and reserve, switching did not improve capture over development-selected static models. Starting from an older logistic model on IEEE-CIS, switching captured 1,296 frauds versus 764 without switching, but the development-selected forest captured 1,714. In balanced simulations the confidence gate eliminated applied switches (3.46 per history for greedy switching); under sustained abrupt change it captured 13.71 fewer frauds on average than greedy switching. These findings quantify the trade-off between avoiding unnecessary replacement and delaying beneficial adaptation under selective feedback.
