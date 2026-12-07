@@ -21,60 +21,6 @@
 \newcommand{\scopeofwork}{Financial fraud detection and human-in-the-loop model management}
 \newcommand{\groupmembers}{\begin{tabular}{ll}Tejas Santosh Nalawade & [B.E. exam number]\\Naresh Ashok Mali & [B.E. exam number]\\Sahil Sandip Khamkar & [B.E. exam number]\\Hitesh Sanjay Khare & [B.E. exam number]\end{tabular}}
 \begin{document}
-\hypersetup{pageanchor=false}
-\pagestyle{empty}
-\begin{center}
-\textbf{A PROJECT REPORT ON}\\[1.1em]
-{\fontsize{16}{18}\selectfont\bfseries \registeredtitle\par}
-\smallskip
-{\small Title and student roster carried forward from the T.E. seminar, subject to B.E. confirmation.}\par
-\medskip
-\emph{Implemented scope: \scopeofwork}\par
-\vfill
-SUBMITTED TOWARDS THE PARTIAL FULFILLMENT OF THE REQUIREMENTS OF\\[.7em]
-{\large\bfseries BACHELOR OF ENGINEERING (Computer Engineering)}\\[.8em]
-\textbf{BY}\\[.5em]
-\groupmembers\\[.8em]
-\textbf{Under the guidance of}\\
-Dr. Rupesh Mahajan (current appointment to be confirmed)\\[1em]
-\includegraphics[width=200pt]{figures/DPU_DYP_Logo.png}\\[.6em]
-\textbf{Department of Computer Engineering}\\
-\textbf{Dr. D. Y. Patil Institute of Technology, Pimpri, Pune}\\
-Academic year 2026--2027 (provisional)\\[.5em]
-\includegraphics[width=100pt]{figures/UNI_LOGO.jpg}\\
-\textbf{Savitribai Phule Pune University}
-\end{center}
-\clearpage
-\begin{center}
-\includegraphics[width=200pt]{figures/DPU_DYP_Logo.png}\\[1em]
-\textbf{Dr. D. Y. Patil Institute of Technology}\\Department of Computer Engineering\\[2em]
-{\Large\bfseries Certificate}\\[1em]
-\emph{Unsigned form for completion by the institute}\\[1.3em]
-Project entitled\\[.5em]
-\textbf{\registeredtitle}\\[1em]
-\groupmembers
-\end{center}
-\medskip
-\noindent For the authorised signatories to certify, after examination, that the project was carried out under the approved guide towards the Bachelor of Engineering (Computer Engineering). The date, official registration and certification are pending.\\[2em]
-\noindent\begin{tabularx}{\linewidth}{XX}
-Internal guide & Head of Department\\[2em]\hrulefill & \hrulefill\\
-Principal & Project coordinator\\[2em]\hrulefill & \hrulefill\\
-External examiner & Date and institute seal\\[2em]\hrulefill & \hrulefill
-\end{tabularx}
-\clearpage
-\begin{center}
-{\Large\bfseries Project Approval Sheet}\\[2em]
-\textbf{\registeredtitle}\\[1.5em]
-\groupmembers\\[2em]
-Department of Computer Engineering\\
-Dr. D. Y. Patil Institute of Technology, Pimpri, Pune\\
-Savitribai Phule Pune University\\
-Academic year 2026--2027 (provisional)
-\end{center}
-\bigskip\noindent Approval status: pending institutional examination.\\[2em]
-\noindent Internal guide \hrulefill\quad Head of Department \hrulefill\\[3em]
-\noindent Examination date \hrulefill\quad Official seal \hrulefill
-\clearpage
 \pagenumbering{Roman}\hypersetup{pageanchor=true}\pagestyle{institution}
 \clearpage\phantomsection\begin{center}{\large\bfseries Abstract}\end{center}\medskip\addcontentsline{toc}{chapter}{Abstract}
 A fraud detector must score the next transaction before an investigator can establish its outcome. Replacing that detector introduces a second decision. A candidate may look better on yesterday's reviewed alerts while performing poorly on today's transactions. NetSecOps addresses this model-management problem on a local financial transaction stream. It continues the seminar's work on ingestion, monitoring, candidate training and deployment, using a transaction schema and a measurable fraud outcome.
@@ -84,10 +30,6 @@ The controller records the active and shadow scores, selects cases for review an
 We selected the initial model on an earlier development period and compared six policies using the same candidate pool and review budget. In 100 replays of each historical panel, every policy captured 1,714 frauds on IEEE-CIS and 117 on the European card stream. Each matched the static forest. In a separate recovery experiment, switching from an older logistic model increased IEEE-CIS capture from 764 to 1,296. In simulation, requiring statistical evidence prevented switches between equivalent queues but delayed useful changes after an abrupt shift.
 
 The contribution is a functioning local model-management system and a measured comparison of its decisions. Results depend on the initial model, the duration of change and the availability of verified labels. The system uses simulated reviewers and a trusted workstation. Investigator behaviour and realised financial losses remain unmeasured.
-\clearpage\phantomsection\begin{center}{\large\bfseries Acknowledgements}\end{center}\medskip\addcontentsline{toc}{chapter}{Acknowledgements}
-The project uses the credit-card fraud data made available by Worldline and the Machine Learning Group at Université libre de Bruxelles. The separate IEEE-CIS comparison uses the labelled transaction table supplied by Vesta and IEEE-CIS. The published research cited in this report provides the foundations for active risk estimation, paired model comparison and evaluation under delayed supervision.
-
-\medskip\noindent [The group should confirm individual contributions, supervision and institutional acknowledgements before signing the final copy.]
 \clearpage\tableofcontents\clearpage\phantomsection\addcontentsline{toc}{chapter}{List of Figures}\listoffigures\clearpage\phantomsection\addcontentsline{toc}{chapter}{List of Tables}\listoftables
 \clearpage\pagenumbering{arabic}
 % The template centers chapter numbers and titles on a divider page.
