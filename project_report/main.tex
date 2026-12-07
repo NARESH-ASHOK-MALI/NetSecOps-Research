@@ -17,13 +17,14 @@
 \renewcommand{\headrulewidth}{0pt}
 \fancypagestyle{institution}{\fancyhf{}\fancyfoot[C]{\scriptsize Dr. D. Y. Patil Institute of Technology, Department of Computer Engineering, 2026--27}\fancyfoot[R]{\thepage}}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\scriptsize Dr. D. Y. Patil Institute of Technology, Department of Computer Engineering, 2026--27}\fancyfoot[R]{\thepage}}
-\newcommand{\registeredtitle}{NetSecOps AI: MLOps-powered Intelligent Network Monitoring and Anomaly Detection System}
+\newcommand{\registeredtitle}{NetSecOps AI: Autonomous AI Security Operations Platform}
 \newcommand{\scopeofwork}{Financial fraud detection and human-in-the-loop model management}
-\newcommand{\groupmembers}{\begin{tabular}{ll}Tejas Santosh Nalawade & [B.E. exam number]\\Naresh Ashok Mali & [B.E. exam number]\\Sahil Sandip Khamkar & [B.E. exam number]\\Hitesh Sanjay Khare & [B.E. exam number]\end{tabular}}
+\newcommand{\groupmembers}{\begin{tabular}{lll}Tejas Santosh Nalawade & BCOD01 & 72309406D\\Hitesh Sanjay Khare & BCOD02 & 72308865K\\Naresh Ashok Mali & BCOD04 & 72308941J\\Sahil Sandip Khamkar & BCOD05 & 72308857J\end{tabular}}
 \begin{document}
-\pagenumbering{Roman}\hypersetup{pageanchor=true}\pagestyle{institution}
+\pagenumbering{Roman}\setcounter{page}{5}\hypersetup{pageanchor=true}\pagestyle{institution}
+\addtocontents{toc}{\protect\contentsline{chapter}{Acknowledgement}{IV}{}}
 \clearpage\phantomsection\begin{center}{\large\bfseries Abstract}\end{center}\medskip\addcontentsline{toc}{chapter}{Abstract}
-A fraud detector must score the next transaction before an investigator can establish its outcome. Replacing that detector introduces a second decision. A candidate may look better on yesterday's reviewed alerts while performing poorly on today's transactions. NetSecOps addresses this model-management problem on a local financial transaction stream. It continues the seminar's work on ingestion, monitoring, candidate training and deployment, using a transaction schema and a measurable fraud outcome.
+A fraud detector must score the next transaction before an investigator can establish its outcome. Replacing that detector introduces a second decision. A candidate may look better on yesterday's reviewed alerts while performing poorly on today's transactions. NetSecOps addresses this model-management problem on a local financial transaction stream. It combines ingestion, monitoring, candidate training and deployment using a transaction schema and a measurable fraud outcome.
 
 The controller records the active and shadow scores, selects cases for review and uses verified outcomes to decide whether to change the serving model. In a 300-request synthetic demonstration, a switch changed the risk score for the same derived features from 0.000909 to 0.999629. Rollback restored the former score. Forty verified outcomes supported training a new candidate while preserving the active version.
 
@@ -50,7 +51,7 @@ The contribution is a functioning local model-management system and a measured c
 \chapter{References}\label{chap:references}
 \begingroup
 \patchcmd{\thebibliography}{\chapter*{\bibname}}{}{}{}
-\nocite{*}\bibliographystyle{ieeetr}\bibliography{../references}
+\input{report-references.tex}
 \endgroup
 \appendix
 \input{annexures/A}
@@ -60,7 +61,7 @@ The contribution is a functioning local model-management system and a measured c
 \makeatletter
 \def\@bibitem#1{\item}
 \makeatother
-\input{acm-list.bbl}
+\input{report-acm-references.tex}
 \endgroup
 \input{annexures/B}
 \input{annexures/C}
