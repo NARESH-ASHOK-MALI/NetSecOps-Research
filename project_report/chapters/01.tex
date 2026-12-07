@@ -1,0 +1,38 @@
+\chapter{Synopsis}
+\section{Project Title}
+The T.E. seminar used \emph{\registeredtitle}. The provisional technical title is \emph{NetSecOps AI: An Adaptive MLOps Framework for Real-Time Fraud Detection and Human-in-the-Loop Model Management}. The department must confirm the B.E. registration. The application domain evaluated here is financial transaction fraud.
+\section{Project Option}
+Classification pending departmental confirmation (internal, industry-sponsored or entrepreneurial). The work documented here is a workstation-based engineering project with chronological experiments.
+\section{Internal Guide}
+Dr. Rupesh Mahajan supervised the T.E. seminar. Confirmation of the current B.E. guide is pending.
+\section{Sponsorship and External Guide}
+[Sponsorship status, organisation and external guide, if applicable, pending confirmation.]
+\section{Technical Keywords (As per ACM Keywords)}
+Classifier design and evaluation (I.5.2) and client/server (C.2.4). Chapter~\ref{ch:keywords} gives the classification hierarchy.
+\section{Problem Statement}
+Can a fraud-scoring service maintain detection quality as transactions change by switching between compatible models using only outcomes already available to it? What review effort, delay and risk of a harmful switch accompany that decision?
+\section{Abstract}
+NetSecOps separates immediate transaction scoring from slower decisions about the model that will score later transactions. An analyst can inspect individual predictions. The controller needs evidence about a population of predictions before it can justify replacement. The report follows this distinction from the serving feature contract and version registry through review, candidate validation and the evidence required to demonstrate activation. Chronological replays permit comparison against a fixed incumbent on a common stream. A separate fixed-budget audit quantifies how easily scarce labels can leave a replacement decision unresolved. The ULB and IEEE-CIS studies illustrate how strongly this depends on the number of frauds where the candidate rankings differ.
+\section{Goals and Objectives}
+Trace an issued prediction to its input schema and estimator. Preserve corrections and their availability times. Compare candidates under equivalent information and review capacity. Validate artifacts before switching, demonstrate the effect on the next prediction and identify a route back to the preceding version. Measure the benefits and failure cases of these operations separately from the accuracy of an individual fitted classifier.
+\section{Relevant mathematics associated with the Project}
+Let $x_i$ arrive at time $t_i$ and let $a_i$ be the availability time of verified binary outcome $y_i$. For domain $D$, $M_D$ contains only candidates accepting its feature contract. The active version $v_i\in M_D$ supplies score $s_i=f_{v_i}(x_i)$. A decision at time $t$ may use features already observed and reviewed outcomes with $a_i\leq t$. A replacement updates $v$ for subsequent transactions. A correction attaches to the historical prediction. Refitting produces another version. This information constraint applies even when the evaluator holds complete ground truth.
+
+At each decision interval the design compares recent detection benefit, review burden and switching cost. For a retrospective policy comparison one can count captured frauds, false alerts, reviews and changes of active version separately. Without measured monetary costs these quantities do not determine a single optimal controller.
+
+\paragraph*{Fixed-budget evidence subsystem.} In the earlier statistical experiment, for a nonempty ordered block of $N$ rows, set $K=\max(1,\lfloor0.01N\rfloor)$ and $q=\lfloor0.2K+0.5\rfloor$. Inputs are the two frozen score vectors, row positions, review budget and label-availability times. Two Boolean masks mark membership in the respective top-$K$ sets. Tied scores retain row order. For challenger and incumbent masks $c_i,a_i$, let $d_i=c_i-a_i$. With binary fraud label $y_i$, the full-label target is
+\[
+ \Delta=K^{-1}\sum_{i=1}^{N}d_i y_i .
+\]
+A fraud common to both queues cancels exactly. Let $F$ be the fixed incumbent prefix, $S$ the probabilistic audit sample and $\pi_i$ its inclusion probability. Where contributing rows have sampling support and labels have matured, estimate
+\[
+ \widehat\Delta=K^{-1}\left(\sum_{i\in F} d_i y_i+
+ \sum_{i\in S}d_i y_i/\pi_i\right).
+\]
+The output includes the review indices, an interval $[L,U]$ and a decision. The statistical experiment recommends promotion if $L>0.01$, retain if $U\leq0.01$, otherwise abstain. Missing support or pending labels can preclude a point estimate. Exactly $K$ distinct reviews and no premature label access are correctness conditions. Abstention is a valid output. Duplicate charged reviews or evaluation labels entering selection invalidate a run.
+\section{Names of Conferences / Journals where papers can be published}
+The ACM International Conference on AI in Finance and the International Journal of Data Science and Analytics are candidates for scope review. The latter published a closely related fraud-stream study~\cite{carcillo2018}. Eligibility for the college requirement, current calls, fees and format require separate confirmation. No submission or acceptance is recorded.
+\section{Review of Conference/Journal Papers supporting Project idea}
+Industrial fraud studies separate fast investigator feedback from mature labels~\cite{dal2018}, reserve capacity for exploration~\cite{carcillo2018} and demonstrate how future transactions change retrospective predictions~\cite{nguyen2022}. Transaction-specific costs alter the appropriate decision threshold~\cite{hoppner2022}. With limited labels, importance sampling can estimate one risk~\cite{sawade2010} or a paired risk difference~\cite{sawade2012}. Finite-pool active testing corrects unequal selection~\cite{kossen2021}, while surrogate estimation borrows information from unlabelled examples~\cite{kossen2022}. Variance-minimising model selection directly targets paired differences~\cite{hara2024}. Stratified evaluation of precision and recall shows that useful allocations depend on the metric~\cite{shang2023}. Chapter~\ref{ch:intro} compares the data, assumptions and implications of these and related studies. The public data card supplements the papers with provenance and licensing information.\footnote{Worldline and ULB, \url{https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud}.}
+\section{Plan of Project Execution}
+Freeze the original trainer and document its evaluation defects. Review comparable methods, specify the target and lock temporal partitions before evaluating. Retain scores, seeds and raw decisions so a reviewer can reproduce each comparison. The integrated evaluation then exercised serving transitions, durable feedback and chronological comparisons against several fixed incumbents. Its reserve was 50\%, with 20 reviews per 100 synthetic live requests or 1\% total capacity in the benchmark replay. The schedule in Chapter~\ref{ch:plan} distinguishes these completed steps from institutional review and submission.

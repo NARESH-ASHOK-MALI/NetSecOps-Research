@@ -1,0 +1,61 @@
+\chapter{Project Plan}\label{ch:plan}
+\section{Project Estimates}
+The Waterfall work breakdown assigns an evidence gate to each stage. The estimates below reconstruct a feasible schedule from the research plan. They do not establish historical hours, staffing or dates.
+\subsection{Reconciled Estimates}
+\subsubsection{Cost Estimate}
+For the research prototype, let $r$ denote the approved cost per person-day and $e$ the incremental workstation cost. The engineering allowance is $5r+e$ to $10r+e$, excluding report preparation and review. The experiment used existing CPU hardware without a paid service. No labour rate, power reading, invoice or publication fee has been supplied, so an audited monetary total is unavailable.
+\subsubsection{Time Estimates}
+Allow four to seven person-days for implementation and testing and one to three for essential integration repairs. These are engineering estimates. The recorded 77.17 seconds covers one locked evaluation on prepared inputs and excludes acquisition, code review and writing. The illustrative schedule below assigns separate time to those activities.
+\subsection{Project Resources}
+A developer maintains the local client, API and scripts. An evaluator checks time partitions and sampling weights. A reviewer independently checks claims against saved outputs. These are responsibilities that may be combined by a small team. The existing workstation, input CSV, package locks, results manifest and LaTeX toolchain are shared resources. The offline experiment needs no distributed scheduler or shared-memory service.
+\section{Risk Management w.r.t. NP Hard analysis}
+Sorting a fixed ranking and comparing two prescribed queues are polynomial-time operations. The implementation does not search all possible review subsets for an optimal intervention. Counting possible subsets alone gives no NP-hardness proof. The practical risks arise from scarce labels, timing errors and irreproducible decisions.
+\subsection{Risk Identification}
+Review of the data schema, development pilot and API audit identified four risks. The ratings below are planning judgements about recurrence or exposure during replication. They are separate from observed outcomes.
+\subsection{Risk Analysis}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\linewidth}{|l|X|l|l|l|l|}\hline
+ID & Risk & Likelihood & Schedule & Quality & Overall \\ \hline
+R1 & Too few disputed frauds & High & Low & High & High \\ \hline
+R2 & Future labels reach the sampler & Low & High & Very high & Very high \\ \hline
+R3 & Input or runtime differs & Medium & Medium & High & High \\ \hline
+R4 & Demo output mistaken for evidence & Medium & Low & High & High \\ \hline
+\end{tabularx}\caption{Risk register for a replication and report review.}
+\end{table}
+Low likelihood denotes an unlikely event, medium a plausible event, high an expected exposure. Low schedule impact fits the current review cycle, medium requires rerunning a stage, high blocks its successor. High quality impact changes a claim and very high impact invalidates the comparison. No empirical probabilities were measured.
+\subsection{Overview of Risk Mitigation, Monitoring, Management}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\linewidth}{|l|X|X|X|}\hline
+ID & Mitigation & Monitor & Response and status \\ \hline
+R1 & Prespecify abstention and preserve natural prevalence. & Count discordant positives per block after evaluation. & Observed on ULB. Publish uncertainty and limit inference. \\ \hline
+R2 & Separate sampler inputs and evaluator-only labels. & Test pending-label and chronology boundaries. & Quarantine affected outputs and rerun before reporting. Ongoing control. \\ \hline
+R3 & Pin versions, hashes and time zone. & Compare manifest and regenerated score hashes. & Resolve mismatch before pooling runs. Ongoing control. \\ \hline
+R4 & Identify fallback scores and saved examples. & Trace each numerical claim to a measured artifact. & Remove untraceable values from results. Final review pending. \\ \hline
+\end{tabularx}\caption{Risk mitigation, monitoring and management (RMMM).}
+\end{table}
+\section{Project Schedule}
+\subsection{Project task set}
+A: inventory the system and freeze the baseline. B: identify prior work and assess the gap. C: lock the estimand, budgets and data partitions. D: implement and test budgeted review, durable feedback, activation and rollback. E: verify the serving transition, replay complete historical trajectories and measure local contention. F: prepare the report and obtain academic review. A--E have associated artifacts. F is in progress. Signature collection, venue eligibility and paper submission remain pending.
+\subsection{Task network}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={draw,rounded corners,inner sep=4pt},>=stealth]
+\node(a) at (0,.6){A}; \node(b) at (0,-.6){B};
+\node(c) at (1.8,0){C}; \node(d) at (3.4,0){D}; \node(e) at (5,0){E}; \node(f) at (6.6,0){F};
+\foreach \i/\j in {a/c,b/c,c/d,d/e,e/f} \draw[->] (\i)--(\j);
+\end{tikzpicture}\caption{Task dependencies. Both the audit and the literature review inform protocol lock.}
+\end{figure}
+\subsection{Timeline Chart}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.95cm,y=.48cm,font=\small]
+\foreach \i in {1,...,6} \node at (\i,1){\i};
+\foreach \n/\y/\l/\r in {A/0/1/1,B/-1/1/2,C/-2/3/3,D/-3/4/4,E/-4/5/5,F/-5/6/6}{
+\node at (0,\y){\n}; \fill[black!55] (\l-.36,\y-.22) rectangle (\r+.36,\y+.22);}
+\end{tikzpicture}\caption{Illustrative six-week Waterfall plan. Columns are relative weeks and rows use the task identifiers above.}
+\end{figure}
+\subsection*{Schedule controls}
+A failed hash check returns the work to D. A valid inconclusive finding passes E. A change to the primary hypothesis after E requires a separately identified follow-up study.
+\section{Team Organization}
+\subsection{Team structure}
+[Member names and assigned roles pending.] Assign an implementation owner, an evaluation owner and an independent reader. The internal guide confirms institutional requirements and reviews the report before sign-off. No individual contribution or completed approval is inferred.
+\subsection{Management reporting and communication}
+At each gate, record the responsible role, artifact path, revision, checks performed, unresolved issues and next decision in the project log. Compare results with the frozen manifest before distributing a draft internally. Proposed changes to the primary endpoint, data or live deployment require explicit review. External submission remains a separate decision.

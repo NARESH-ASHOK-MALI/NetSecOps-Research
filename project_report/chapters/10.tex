@@ -1,0 +1,47 @@
+\chapter{Results}
+\section{Screenshots}
+The following captures are from the local browser and API. Transactions and reviewer outcomes in this demonstration are synthetic. Risk scores, model IDs and review receipts come from the running service.
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/adaptive-dashboard.png}\caption{Dashboard after rollback with stored transaction scores and estimator IDs.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/adaptive-registry.png}\caption{Candidate inventory, active model, reviewed performance and retraining controls.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/adaptive-history.png}\caption{Recorded model transitions and supporting decision intervals.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/adaptive-queue.png}\caption{Incident queue showing paired scores and cases selected for review.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/adaptive-feedback.png}\caption{Analyst adjudication for a prediction with its reviewer source.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/adaptive-receipt.png}\caption{Receipt for a provisional assessment. Verification is required before evaluation.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth,height=.40\textheight,keepaspectratio]{figures/shadow-screen.png}\caption{Research view of a saved statistical comparison on synthetic data.}\end{figure}
+\clearpage\section{Outputs}
+\paragraph*{Starting from a development-selected model.} We selected the initial model before evaluation and retained its state between periods. Each trajectory covers the same four historical periods. A new seed changes only the random review draw. Every policy began with the forest and could compare the same candidates. Each primary comparison tied the fixed forest in detections across 100 seeds at both reserves. The historical panels had already been inspected, so these comparisons are exploratory.
+\begin{table}[H]\centering\footnotesize\resizebox{\linewidth}{!}{\input{../shared/unified-history}}
+\caption[Historical comparisons after initial model selection]{Four-period captures at two reserves. Changes gives the greedy policy's mean applied switches. Yield gives the bound policy's mean frauds in the mixed investigation queue. The recovery panel starts from an older logistic model.}\end{table}
+
+\paragraph*{Recovering from an older deployment.} The following earlier experiment used a single audit trajectory per historical policy at a 50\% reserve. On ULB it began with logistic regression, which accounts for the different static total.
+\begin{table}[H]\centering\small\input{../shared/adaptive-results}
+\caption{Frauds in the active alert list. Real columns total four periods. Reversal and terminal columns average twelve independent simulated histories of 80 alert slots each.}\end{table}
+On IEEE-CIS the directional gate switched once and found 1,296 frauds among 2,096 alerts (61.83\% precision, 16.94\% recall). The mixed review queue yielded 1,118 verified frauds. Scheduled rotation changed model three times and one change reduced subsequent capture. The recent logistic model already led on development precision and would have captured 1,409 without switching. The development-selected forest captured 1,714. On ULB both the gate and static incumbent found 118 frauds among 1,296 alerts. Withholding verified labels removed the IEEE advantage over the older model. An extra block of delay cost 133 captures.
+
+\begin{figure}[H]\centering\input{../shared/adaptive-trajectories}
+\caption{Mean frauds in ten alerts by synthetic period. Dashed black is static, solid teal is the evidence gate, and dotted orange adds one block of feedback delay.}\end{figure}
+In the sustained reversal the gate gained 29.17 captured frauds per history over static service (paired descriptive 95\% interval 27.33--31.00). When the original regime returned in the last block the gain fell to 9.17 (7.33--11.00). Under stationarity both captured 79.75 of 80 possible alerts on average.
+
+\paragraph*{Serving evidence.} The first 20 verified reviews retained the incumbent with interval $[-1,-0.3]$. The next 20 promoted the challenger with interval $[0.3,1]$. For the same six features the score rose from 0.000909 to 0.999629, then returned to 0.000909 after rollback. Thirty of forty verified observations fitted a candidate and the later ten supplied validation.
+\paragraph*{Operating cost.} Across 300 synthetic loopback predictions the median, 95th and 99th percentiles were 20.35, 25.00 and 33.18 ms, with 47.90 requests/s during scoring bursts. The median pre-commit path took 2.43 ms. The final feedback, candidate training and rollback calls took 41.76, 27.38 and 18.72 ms respectively. A separate local profile measured 0.172 ms median for one fitted estimator and 0.345 ms for two. The process peaked at 185 MiB RSS. These figures describe sequential requests on one workstation.
+
+\paragraph*{Stability and delay.} In 24 independent simulated histories with an abrupt change, a greedy switch averaged 80.67 frauds in 96 alerts. The directional bound averaged 66.96. The paired mean loss was 13.71 frauds (descriptive 95\% interval 11.19 to 16.22). In a separate experiment with equally productive queues of 200 alerts, both policies captured 288 frauds in eight periods. Greedy averaged 1.02 source-period promotions below or at the improvement margin and the bound averaged zero. Counting unnecessary switches measures a different cost from counting missed frauds.
+\paragraph*{Feedback and load.} Under abrupt simulated change, prompt targeted reviews yielded 64.29 detections with a frozen model, 65.46 with periodic refitting and 68.62 with loss-triggered refitting across 24 histories. Candidates were evaluated on all later transactions. On one workstation, increasing loopback clients from one to eight changed throughput from 49.14 to 46.33 requests/s and p95 latency from 23.52 to 675.50 ms. All 160 predictions per condition were recorded. These short runs do not estimate sustainable production capacity.
+
+\subsection*{Statistical decision subsystem}
+
+\begin{table}[H]\centering\small\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{Simulation} & \multicolumn{2}{c}{ULB}\\
+Review design & Power (\%) & Yield (\%) & Width (pp) & Yield (\%)\\\midrule
+Incumbent only & 0.0 & 100.0 & 66.9 & 100.0\\
+Uniform reserve & 0.0 & 87.9 & 82.1 & 96.7\\
+Pooled disagreement & 3.8 & 104.5 & 10.6 & 97.8\\
+Directional disagreement & 9.3 & 101.0 & 10.7 & 97.8\\
+Sawade adaptation & 0.0 & 100.7 & 58.7 & 97.8\\\bottomrule
+\end{tabular}\caption[Primary review policies on ULB and simulation]{Primary comparison at 1\% capacity with a nominal 20\% reserve. Yield is relative to incumbent-only review. All primary ULB decisions were inconclusive.}\end{table}
+On stationary simulations, 177 of 1,900 eligible directional draws recommended replacement. The five-seed mean power difference versus uniform sampling was 9.13 percentage points (descriptive 95\% $t$ interval 3.56--14.70). Directional interval coverage was 99.4\% in simulation and 100\% on ULB. Six of 148 simulated promotions with an observable next block changed from a positive gain to a negative gain there.
+\begin{figure}[H]\centering\input{../research_paper/figures/power.tex}
+\caption[Conditional promotion probability by audit reserve]{Conditional promotion probability by audit reserve. Plotted points are generated from retained experimental output.}\end{figure}
+Reducing simulated prevalence lowered directional power to 0.5\%. Benign and mechanism shifts yielded 11.1\% and 11.2\%, respectively. A seven-block label delay left every case pending at the primary decision deadline. In ULB, increasing the reserve to 40\% reduced mean width to 6.2 points, with 96.6\% relative yield and zero observed power.
+
+On IEEE-CIS, both challengers cleared the improvement margin in all four held-out periods. On ULB, pooling over the four periods gave one fewer fraud in 1,296 alert slots. Annexure~\ref{ann:supp} reports the independent benchmark, exact finite-population comparisons, simulated delays and reversals. These experiments concern the quality of the evidence for a switch. They did not exercise activation in a running service.

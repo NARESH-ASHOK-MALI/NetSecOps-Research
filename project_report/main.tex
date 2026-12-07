@@ -1,0 +1,130 @@
+% Based on the institute's one-sided Term-II report source. Both original logos are supplied unchanged.
+\documentclass[oneside,a4paper,12pt]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,tabularx,array,longtable,multirow,enumitem,float,caption,subcaption}
+\setlength{\footskip}{.625in}
+\usepackage{tikz}
+\usetikzlibrary{arrows,arrows.meta,shapes,shapes.geometric,shapes.multipart,positioning,calc,fit,backgrounds,automata,matrix}
+\usepackage{fancyhdr,titlesec,etoolbox,url,xurl}
+\usepackage[hidelinks,pdfpagelabels]{hyperref}
+\setcounter{secnumdepth}{5}
+\setcounter{tocdepth}{3}
+\setlength{\parindent}{11mm}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\bibname}{References}
+\renewcommand{\appendixname}{Annexure}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{institution}{\fancyhf{}\fancyfoot[C]{\scriptsize Dr. D. Y. Patil Institute of Technology, Department of Computer Engineering, 2026--27}\fancyfoot[R]{\thepage}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\scriptsize Dr. D. Y. Patil Institute of Technology, Department of Computer Engineering, 2026--27}\fancyfoot[R]{\thepage}}
+\newcommand{\registeredtitle}{NetSecOps AI: MLOps-powered Intelligent Network Monitoring and Anomaly Detection System}
+\newcommand{\scopeofwork}{Financial fraud detection and human-in-the-loop model management}
+\newcommand{\groupmembers}{\begin{tabular}{ll}Tejas Santosh Nalawade & [B.E. exam number]\\Naresh Ashok Mali & [B.E. exam number]\\Sahil Sandip Khamkar & [B.E. exam number]\\Hitesh Sanjay Khare & [B.E. exam number]\end{tabular}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+\begin{center}
+\textbf{A PROJECT REPORT ON}\\[1.1em]
+{\fontsize{16}{18}\selectfont\bfseries \registeredtitle\par}
+\smallskip
+{\small Title and student roster carried forward from the T.E. seminar, subject to B.E. confirmation.}\par
+\medskip
+\emph{Implemented scope: \scopeofwork}\par
+\vfill
+SUBMITTED TOWARDS THE PARTIAL FULFILLMENT OF THE REQUIREMENTS OF\\[.7em]
+{\large\bfseries BACHELOR OF ENGINEERING (Computer Engineering)}\\[.8em]
+\textbf{BY}\\[.5em]
+\groupmembers\\[.8em]
+\textbf{Under the guidance of}\\
+Dr. Rupesh Mahajan (current appointment to be confirmed)\\[1em]
+\includegraphics[width=200pt]{figures/DPU_DYP_Logo.png}\\[.6em]
+\textbf{Department of Computer Engineering}\\
+\textbf{Dr. D. Y. Patil Institute of Technology, Pimpri, Pune}\\
+Academic year 2026--2027 (provisional)\\[.5em]
+\includegraphics[width=100pt]{figures/UNI_LOGO.jpg}\\
+\textbf{Savitribai Phule Pune University}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=200pt]{figures/DPU_DYP_Logo.png}\\[1em]
+\textbf{Dr. D. Y. Patil Institute of Technology}\\Department of Computer Engineering\\[2em]
+{\Large\bfseries Certificate}\\[1em]
+\emph{Unsigned form for completion by the institute}\\[1.3em]
+Project entitled\\[.5em]
+\textbf{\registeredtitle}\\[1em]
+\groupmembers
+\end{center}
+\medskip
+\noindent For the authorised signatories to certify, after examination, that the project was carried out under the approved guide towards the Bachelor of Engineering (Computer Engineering). The date, official registration and certification are pending.\\[2em]
+\noindent\begin{tabularx}{\linewidth}{XX}
+Internal guide & Head of Department\\[2em]\hrulefill & \hrulefill\\
+Principal & Project coordinator\\[2em]\hrulefill & \hrulefill\\
+External examiner & Date and institute seal\\[2em]\hrulefill & \hrulefill
+\end{tabularx}
+\clearpage
+\begin{center}
+{\Large\bfseries Project Approval Sheet}\\[2em]
+\textbf{\registeredtitle}\\[1.5em]
+\groupmembers\\[2em]
+Department of Computer Engineering\\
+Dr. D. Y. Patil Institute of Technology, Pimpri, Pune\\
+Savitribai Phule Pune University\\
+Academic year 2026--2027 (provisional)
+\end{center}
+\bigskip\noindent Approval status: pending institutional examination.\\[2em]
+\noindent Internal guide \hrulefill\quad Head of Department \hrulefill\\[3em]
+\noindent Examination date \hrulefill\quad Official seal \hrulefill
+\clearpage
+\pagenumbering{Roman}\hypersetup{pageanchor=true}\pagestyle{institution}
+\clearpage\phantomsection\begin{center}{\large\bfseries Abstract}\end{center}\medskip\addcontentsline{toc}{chapter}{Abstract}
+A fraud detector must score the next transaction before an investigator can establish its outcome. Replacing that detector introduces a second decision. A candidate may look better on yesterday's reviewed alerts while performing poorly on today's transactions. NetSecOps addresses this model-management problem on a local financial transaction stream. It continues the seminar's work on ingestion, monitoring, candidate training and deployment, using a transaction schema and a measurable fraud outcome.
+
+The controller records the active and shadow scores, selects cases for review and uses verified outcomes to decide whether to change the serving model. In a 300-request synthetic demonstration, a switch changed the risk score for the same derived features from 0.000909 to 0.999629. Rollback restored the former score. Forty verified outcomes supported training a new candidate while preserving the active version.
+
+We selected the initial model on an earlier development period and compared six policies using the same candidate pool and review budget. In 100 replays of each historical panel, every policy captured 1,714 frauds on IEEE-CIS and 117 on the European card stream. Each matched the static forest. In a separate recovery experiment, switching from an older logistic model increased IEEE-CIS capture from 764 to 1,296. In simulation, requiring statistical evidence prevented switches between equivalent queues but delayed useful changes after an abrupt shift.
+
+The contribution is a functioning local model-management system and a measured comparison of its decisions. Results depend on the initial model, the duration of change and the availability of verified labels. The system uses simulated reviewers and a trusted workstation. Investigator behaviour and realised financial losses remain unmeasured.
+\clearpage\phantomsection\begin{center}{\large\bfseries Acknowledgements}\end{center}\medskip\addcontentsline{toc}{chapter}{Acknowledgements}
+The project uses the credit-card fraud data made available by Worldline and the Machine Learning Group at Université libre de Bruxelles. The separate IEEE-CIS comparison uses the labelled transaction table supplied by Vesta and IEEE-CIS. The published research cited in this report provides the foundations for active risk estimation, paired model comparison and evaluation under delayed supervision.
+
+\medskip\noindent [The group should confirm individual contributions, supervision and institutional acknowledgements before signing the final copy.]
+\clearpage\tableofcontents\clearpage\phantomsection\addcontentsline{toc}{chapter}{List of Figures}\listoffigures\clearpage\phantomsection\addcontentsline{toc}{chapter}{List of Tables}\listoftables
+\clearpage\pagenumbering{arabic}
+% The template centers chapter numbers and titles on a divider page.
+\titleformat{\chapter}[display]{\normalfont\centering\bfseries\LARGE}{\vspace*{.37\textheight}\MakeUppercase{\chaptertitlename}~\thechapter}{1em}{\MakeUppercase}[\thispagestyle{empty}\clearpage]
+\titlespacing*{\chapter}{0pt}{0pt}{0pt}
+\input{chapters/01}
+\input{chapters/02}
+\input{chapters/03}
+\input{chapters/04}
+\input{chapters/05}
+\input{chapters/06}
+\input{chapters/07}
+\input{chapters/08}
+\input{chapters/09}
+\input{chapters/10}
+\input{chapters/11}
+\input{chapters/12}
+\chapter{References}\label{chap:references}
+\begingroup
+\patchcmd{\thebibliography}{\chapter*{\bibname}}{}{}{}
+\nocite{*}\bibliographystyle{ieeetr}\bibliography{../references}
+\endgroup
+\appendix
+\input{annexures/A}
+% Reuse the central database in the institutional ACM bibliography order.
+\begingroup
+\patchcmd{\thebibliography}{\chapter*{\bibname}}{}{}{}
+\makeatletter
+\def\@bibitem#1{\item}
+\makeatother
+\input{acm-list.bbl}
+\endgroup
+\input{annexures/B}
+\input{annexures/C}
+\input{annexures/D}
+\input{annexures/E}
+\input{annexures/F}
+\input{annexures/G}
+\input{annexures/H}
+\end{document}

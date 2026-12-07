@@ -1,0 +1,25 @@
+\chapter{Project Implementation}
+\section{Introduction}
+The original synthetic trainer compared classifiers on a shuffled split and persisted a winner. Its results describe that training fixture. The adaptive path retains competing versions, records both scores before review and promotes only at a block boundary.
+\section{Tools and Technologies Used}
+React and TypeScript provide the investigator interface. FastAPI validates requests. SQLite serialises scoring and replacement writes on one host. NumPy and scikit-learn supply feature arrays and fitted pipelines. SciPy supports inversion of finite-population limits. The historical replay uses pandas to aggregate active-list outcomes after each decision.
+\section{Methodologies/Algorithm Details}
+\subsection{Algorithm 1/Pseudo Code}
+\textbf{Score a transaction and close the queue.}
+\begin{enumerate}
+\item Check the amount, UTC event time and stable identifier. On a matching retry, return the stored score. Reject conflicting reuse, future events and out-of-order timestamps.
+\item Obtain the active row and the challenger fixed for the current block. Require compatible features and an event after the versions' development cutoffs.
+\item Transform amount, address octets, hour and weekday into the six serving features. Run each fitted pipeline. Store the scores, versions, elapsed time and transaction. A damaged shadow artifact is rejected. The incumbent can continue serving.
+\item After 100 events rank both lists, preserve the incumbent service prefix and sample disagreements in both directions. Store the random seed and 20 distinct review identifiers. Compare the observed score mean with the active version's development reference.
+\end{enumerate}
+\subsection{Algorithm 2/Pseudo Code}
+\textbf{Evaluate, activate and learn.}
+\begin{enumerate}
+\item Append a reviewer revision with its source and availability. For each prediction retain its latest eligible verified revision for evaluation. Unknown labels remain pending.
+\item At a boundary inspect the current or preceding completed block with the same incumbent. Require a consistent model pair and all selected labels. Reconstruct the draw and compute its finite-population interval on top-list gain.
+\item If the lower limit exceeds 0.01, validate the challenger and update both model states and the history atomically. Retain or abstain otherwise. A boundary rollback checks the expected active ID and reloads the previous compatible version.
+\item On a training request, collect at least 20 verified outcomes, ordered by event time. Fit a scaled logistic regression on the earlier three quarters, reserving ties at the cutoff for validation. Record validation Brier loss, source revisions and eligibility time. Register the new candidate without activation.
+\end{enumerate}
+For $N$ transactions and fixed feature width $p$, paired logistic inference costs $O(p)$ per event and stable sorting costs $O(N\log N)$ per block. Holding the two rankings takes $O(N)$ working memory. Persistent predictions and revisions grow with stream length. The prototype scans mature feedback during reassessment, so the full control-plane cost also grows with retained history.
+\section{Verification and Validation for Acceptance}
+Chapter~\ref{ch:nettests} tests corruption, delayed verification, activation, rollback and feedback-based training. Chapter 10 measures the effect of applying the selected model on later transactions. A statistically conclusive comparison alone cannot verify the serving transition.

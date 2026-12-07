@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=.046cm,y=.48cm,font=\scriptsize]
+\draw[black] plot[mark=square*,mark size=1.6pt] coordinates {(0.0,3.34515) (30.0,0.89470) (60.0,0.53569) (120.0,0.30955)};
+\draw[black] (0,5.15)--++(12,0) node[right,black] {ULB};
+\draw[blue!65!black,dashed] plot[mark=*,mark size=1.6pt] coordinates {(0.0,2.70250) (30.0,2.10302) (60.0,1.67000) (120.0,1.20625)};
+\draw[blue!65!black,dashed] (68,5.15)--++(12,0) node[right,black] {simulation};
+\draw (0,0)--++(0,-.12) node[below] {0};
+\draw (30,0)--++(0,-.12) node[below] {10};
+\draw (60,0)--++(0,-.12) node[below] {20};
+\draw (120,0)--++(0,-.12) node[below] {40};
+\draw (0,0.0)--++(-1.4,0) node[left] {0};
+\draw (0,1.0)--++(-1.4,0) node[left] {20};
+\draw (0,2.0)--++(-1.4,0) node[left] {40};
+\draw (0,3.0)--++(-1.4,0) node[left] {60};
+\draw (0,4.0)--++(-1.4,0) node[left] {80};
+\draw (0,4.2)--(0,0)--(123,0);
+\node at (60,-1.18) {Audit reserve (percent of review slots)};
+\node[anchor=west] at (-8,4.55) {Mean interval width (percentage points)};
+\end{tikzpicture}

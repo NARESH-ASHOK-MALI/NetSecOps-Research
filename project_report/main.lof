@@ -1,0 +1,45 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Task dependencies. Both the audit and the literature review inform protocol lock.}}{19}{figure.caption.11}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Illustrative six-week Waterfall plan. Columns are relative weeks and rows use the task identifiers above.}}{20}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces User interactions supported locally.}}{23}{figure.caption.14}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Logical entity relationships in the offline evidence. A selected row refers to one transaction position within its block.}}{24}{figure.caption.15}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Context of an online score request.}}{24}{figure.caption.16}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Adaptive scoring after bootstrap. The original uninitialised route can return explicitly labelled fallback scores.}}{24}{figure.caption.17}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Review activities for one closed block. Sufficient evidence can activate a validated replacement.}}{24}{figure.caption.18}%
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Review-label states. A provisional assessment stays pending. Verified corrections append revisions. A deadline can fall between selection and availability.}}{25}{figure.caption.19}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Components and deployment on one workstation. The browser uses HTTP. The controller imports the study package and serialises registry writes in SQLite.}}{27}{figure.caption.20}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Logical relationships in the local ledger. Feedback references the original prediction ID. Batches record the ordered model pair for a reproducible review draw.}}{28}{figure.caption.21}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Dependencies between the request types, controller functions and model or sampling objects.}}{29}{figure.caption.22}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces The online prediction and review cycle. Training reads released labels and registers a candidate outside the scoring path.}}{29}{figure.caption.23}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces Activation and rollback. The enclosing write transaction retires the old version, activates its replacement and records both identifiers. An invalid candidate cannot take over the next score.}}{30}{figure.caption.24}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {10.1}{\ignorespaces Dashboard after rollback with stored transaction scores and estimator IDs.}}{38}{figure.caption.26}%
+\contentsline {figure}{\numberline {10.2}{\ignorespaces Candidate inventory, active model, reviewed performance and retraining controls.}}{39}{figure.caption.27}%
+\contentsline {figure}{\numberline {10.3}{\ignorespaces Recorded model transitions and supporting decision intervals.}}{39}{figure.caption.28}%
+\contentsline {figure}{\numberline {10.4}{\ignorespaces Incident queue showing paired scores and cases selected for review.}}{40}{figure.caption.29}%
+\contentsline {figure}{\numberline {10.5}{\ignorespaces Analyst adjudication for a prediction with its reviewer source.}}{40}{figure.caption.30}%
+\contentsline {figure}{\numberline {10.6}{\ignorespaces Receipt for a provisional assessment. Verification is required before evaluation.}}{40}{figure.caption.31}%
+\contentsline {figure}{\numberline {10.7}{\ignorespaces Research view of a saved statistical comparison on synthetic data.}}{41}{figure.caption.32}%
+\contentsline {figure}{\numberline {10.8}{\ignorespaces Mean frauds in ten alerts by synthetic period. Dashed black is static, solid teal is the evidence gate, and dotted orange adds one block of feedback delay.}}{43}{figure.caption.35}%
+\contentsline {figure}{\numberline {10.9}{\ignorespaces Conditional promotion probability by audit reserve}}{45}{figure.caption.37}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {C.1}{\ignorespaces Dependencies of a single review draw. Full labels enter a separate evaluator that checks the decision against the reference gain.}}{62}{figure.caption.39}%
+\contentsline {figure}{\numberline {C.2}{\ignorespaces Exact power across ULB allocations}}{64}{figure.caption.42}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

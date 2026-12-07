@@ -1,0 +1,35 @@
+\chapter{Laboratory Assignments on Project Analysis of Algorithmic Design}
+\label{ann:algorithm}
+\section{Knowledge canvas and feasibility}
+\begin{description}
+\item[User and decision.] A fraud investigator has one queue and two frozen model rankings. The decision is whether the challenger captures more fraud per review slot.
+\item[Available knowledge.] Both scores and transaction order are known when a block closes. A label is usable only after the corresponding review returns. Agreement between the two top lists contributes zero to their difference in yield.
+\item[Opportunity.] Sampling some disagreements can resolve which list performs better while the remaining investigators continue serving incumbent alerts.
+\item[Business feasibility.] Unique reviews measure workload. At the primary setting the directional policy retained 97.8\% of incumbent yield on ULB. There are no measured staffing costs, monetary savings or customer outcomes.
+\item[Technical feasibility.] The locked run used 77.02 CPU seconds and 396.6 MiB peak resident memory. Frozen scores allow a new sampling draw without retraining. The four ULB blocks contained at most six discordant frauds each.
+\end{description}
+
+\section{IDEA matrix}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+\toprule I & D & E & A \\ \midrule
+Increase coverage of disagreements & Drive selection with rankings & Educate users about abstention & Accelerate replay with cached scores \\
+Improve traceability & Deliver an interval & Evaluate fraud yield & Associate each draw with its seed \\
+Ignore agreement in the gain sum & Decrease duplicate reviews & Eliminate future labels from selection & Avoid automatic deployment \\
+\bottomrule
+\end{tabularx}
+\caption{IDEA actions applied to the laboratory decision problem.}
+\end{table}
+
+\section{Input, output and complexity}
+For an ordered block of $N$ rows, input consists of two score vectors, a review capacity $1\leq K\leq N$, a reserve fraction, a random seed and a label deadline. Stable ranking gives two membership indicators. For row $i$, let $d_i$ equal challenger membership minus incumbent membership. Binary fraud label $y_i$ gives the full-label reference gain
+\[
+  \Delta=K^{-1}\sum_{i=1}^{N} d_i y_i .
+\]
+The sampler receives scores and returns exactly $K$ distinct row identifiers, including the fixed prefix, the audit and any service-only fillers. The estimator receives only reviewed labels available by the deadline. Its outputs are an estimate when supported, bounds and a shadow recommendation. Missing evidence can leave the decision inconclusive. Invalid capacity is an input error. Success means respecting capacity and chronology while estimating this specific gain.
+
+Two stable sorts take $O(N\log N)$ time with $O(N)$ working storage. Constructing the two disagreement strata takes one linear scan. For the score-weighted policy a cumulative proposal costs $O(N)$ to build and $O(q\log N)$ to search for $q$ draws. Interval inversion adds numerical work for finite-population bounds. These are bounded sampling and ranking operations. The implementation makes no search over arbitrary subsets for an optimal policy, and its feasibility analysis requires no SAT encoding or NP-completeness claim.
+
+\noindent\emph{Evidence.} The implementations are in \texttt{study/streams.py}, \texttt{study/review.py} and \texttt{study/pilot.py} under NetSecOps. The locked resource profile and primary results are recorded in the research results directory.
+
+\paragraph*{Lifecycle feasibility.} Each event requires two compatible model evaluations and one durable prediction. At a closed block the controller can reconstruct both alert queues from stored scores. Disagreements determine the cases that can change a paired comparison. A missing review delays replacement. A failed validation leaves the preceding version available. These constraints connect computational feasibility to an operational decision.

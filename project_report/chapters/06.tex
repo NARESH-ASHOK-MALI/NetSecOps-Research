@@ -1,0 +1,44 @@
+\chapter{Software Requirement Specification}
+\section{Introduction}
+\subsection{Purpose and Scope of Document}
+The service accepts a transaction description and returns a score whose origin is visible. A separate offline workflow uses complete historical outcomes to evaluate what an investigator could learn when only selected labels arrive. The two functions have different data-access requirements.
+\subsection{Overview of responsibilities of Developer}
+Maintain the request schema, UTC feature transformation, artifact validation and fallback response. Preserve the review budget, training cutoffs, score ordering and label deadlines. A change to model inputs requires a new compatible schema and a new evaluation.
+\section{Usage Scenario}
+\subsection{User profiles}
+A local operator inspects a simulated incident and records a judgment. A researcher replays a frozen block and examines uncertainty. An authorised departmental reviewer reads the retained outputs. These roles describe use of the application and provide no API authentication.
+\subsection{Use-cases}
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{lXX}\toprule
+Case & Trigger and expected result & Exceptional path\\\midrule
+UC1 & Submit amount, IP and timestamp. Retrieve risk level, score and provenance. & Without a compatible model the response identifies fallback rules.\\
+UC2 & Record fraud judgment for an incident. Append a revision to SQLite. & Conflicting reuse of a revision ID is rejected.\\
+UC3 & Select a local candidate version. Validate schema and artifacts before loading. & Failed validation preserves the current snapshot.\\
+UC4 & Replay a scored block at fixed capacity. Return estimate where supported, bounds and recommendation. & Pending labels widen bounds and can force abstention.\\\bottomrule
+\end{tabularx}\caption{Use cases and observable exceptions.}\end{table}
+\subsection{Use Case View}
+\begin{figure}[H]\centering\begin{tikzpicture}[every node/.style={font=\small},u/.style={ellipse,draw}]
+\node (op) at (0,1) {Operator};\node[u](a) at (4,1.6){Score transaction};\node[u](b) at (4,.4){Record judgment};\node(r) at (0,-1){Researcher};\node[u](c) at (4,-1){Replay review sample};\draw (op)--(a) (op)--(b) (r)--(c);
+\end{tikzpicture}\caption{User interactions supported locally.}\end{figure}
+\section{Data Model and Description}
+\subsection{Data Description}
+The serving contract uses transaction amount, source address and time. The ULB adapter accepts elapsed time, amount, anonymised components and binary outcome. Only the offline evaluator can compare a recommendation with every outcome.
+\subsection{Data objects and Relationships}
+\begin{figure}[H]\centering\begin{tikzpicture}[e/.style={draw,align=center,font=\small}]
+\node[e](a){Frozen model pair};\node[e,right=1cm of a](b){Scored block};\node[e,right=1cm of b](c){Review draw};\node[e,below=of c](d){Selected rows};\draw[->](a)--node[above]{1:N}(b);\draw[->](b)--node[above]{1:N}(c);\draw[->](c)--node[right]{1:K}(d);
+\end{tikzpicture}\caption{Logical entity relationships in the offline evidence. A selected row refers to one transaction position within its block.}\end{figure}
+\section{Functional Model and Description}
+\subsection{Data Flow Diagram}
+\subsubsection{Level 0 Data Flow Diagram}
+\begin{figure}[H]\centering\begin{tikzpicture}[n/.style={draw,font=\small,align=center}]\node[n](a){Browser};\node[n,right=1.6cm of a](b){Scoring service};\node[n,right=1.6cm of b](c){Local model\\registry};\draw[->](a.north east)--node[above]{request}(b.north west);\draw[<-](a.south east)--node[below]{score}(b.south west);\draw[<-](b)--node[above]{version}(c);\end{tikzpicture}\caption{Context of an online score request.}\end{figure}
+\subsubsection{Level 1 Data Flow Diagram}
+\begin{figure}[H]\centering\begin{tikzpicture}[n/.style={draw,font=\small,align=center}]\node[n](a){Validate\\request};\node[n,right=of a](b){Extract six\\features};\node[n,right=of b](c){Active and\\shadow models};\node[n,right=of c](d){Score, source\\and version};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\end{tikzpicture}\caption{Adaptive scoring after bootstrap. The original uninitialised route can return explicitly labelled fallback scores.}\end{figure}
+\subsection{Activity Diagram}
+\begin{figure}[H]\centering\begin{tikzpicture}[n/.style={draw,rounded corners,node distance=.8cm,font=\small,align=center}]\node[n](a){Rank scores};\node[n,right=of a](b){Select $K$ rows};\node[n,right=of b](c){Mask pending\\labels};\node[n,right=of c](d){Compute interval\\and decision};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\end{tikzpicture}\caption{Review activities for one closed block. Sufficient evidence can activate a validated replacement.}\end{figure}
+\subsection{Non Functional Requirements}
+Repeated calls using the same scores, ordering and random token must reproduce the same draw. The study must fit the single-workstation budget. Fitted artifacts require trusted local storage. Research results must expose inconclusive outcomes and retain all denominators.
+\subsection{State Diagram}
+\begin{figure}[H]\centering\begin{tikzpicture}[n/.style={draw,rounded corners,font=\small}]\node[n](a){Unreviewed};\node[n,right=of a](b){Selected, pending};\node[n,right=of b](c){Label available};\draw[->](a)--(b);\draw[->](b)--(c);\end{tikzpicture}\caption{Review-label states. A provisional assessment stays pending. Verified corrections append revisions. A deadline can fall between selection and availability.}\end{figure}
+\subsection{Design Constraints}
+The capacity counts distinct transactions. Agreement rows have zero paired contribution. The scoring feature schema and chronological cutoff are fixed within a run. An exploratory use of complete labels must be identified in any report.
+\subsection{Software Interface Description}
+The local client uses HTTP JSON for predictions and feedback. Health, metrics and dataset routes report availability. The offline interface is file-based: an input CSV or simulation stream supplies features, NPZ files preserve scores and row indices, and compressed CSV records the decision for each draw. A saved JSON record feeds the research screen.

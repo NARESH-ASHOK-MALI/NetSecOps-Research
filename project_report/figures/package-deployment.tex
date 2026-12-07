@@ -1,0 +1,11 @@
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.style={font=\small,align=center},box/.style={draw,rounded corners,minimum width=3.5cm,minimum height=.9cm}]
+\node[box] (browser) at (0,2.8){Browser\\React routes and API client};
+\node[box] (web) at (5,2.8){Local Vite server\\frontend bundle};
+\node[box] (api) at (0,.9){Uvicorn / FastAPI\\app.main and app.ml};
+\node[box] (demo) at (5,.9){Offline Python study\\streams, review, experiment};
+\node[box] (ml) at (0,-1){app.mlops\\pipeline, registry, tracker};
+\node[box] (disk) at (5,-1){Local version directories\\and experiment logs};
+\draw[->] (web)--(browser);\draw[->] (browser)--node[right]{HTTP}(api);
+\draw[->,dashed] (demo)--node[right]{saved JSON}(web);
+\draw[->] (api)--(ml);\draw[->] (ml)--(disk);
+\end{tikzpicture}}

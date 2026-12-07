@@ -1,0 +1,16 @@
+\chapter{Deployment and Maintenance}
+\section{Installation and un-installation}
+Use an isolated Python 3.12 environment for the API and the repository's npm lockfile for the browser. The measured adaptive setup used FastAPI 0.109.2, Pydantic 2.6.1, Uvicorn 0.27.1, scikit-learn 1.8.0, SciPy 1.17.1, pandas 2.3.3 and NumPy 2.4.3. Keep that environment with its fitted artifacts. The older backend requirements describe a different numerical stack. From the backend directory run:
+\begin{verbatim}
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+\end{verbatim}
+From the repository root run:
+\begin{verbatim}
+npm ci --ignore-scripts
+npm run dev -- --host 127.0.0.1
+\end{verbatim}
+Set \texttt{NETSECOPS\_ADAPTIVE\_DB} to a writable private SQLite path. Use one worker. Start with an empty database for the synthetic demonstration, then initialise the model pool in the dashboard. Before bootstrap, the legacy route reports its own scoring provenance. Preserve the database while the service is stopped to retain records, models and activation history. Stop the local processes with Ctrl-C before removing an isolated installation.
+\section{User help}
+On the dashboard, start the labelled synthetic stream or score one example. After 100 transactions the review queue contains 20 cases. Choose a queued ID, enter a reviewer source and record a provisional or verified outcome. Model Monitoring shows the registry, current version, drift status and past decisions. Train from verified labels after enough two-class history is available. A model change requires a boundary and adequate evidence. Rollback requires the expected active version. The research screen displays a saved design example.
+
+The HTTP acceptance script generates three controlled blocks against a new demo database. The reproduction guide documents input hashes, independent replay and rebuilding both documents. The companion source archive contains the required figures and central bibliography. Use \texttt{bash documentation/build.sh} from the workspace root.

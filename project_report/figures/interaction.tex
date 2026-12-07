@@ -1,0 +1,9 @@
+\resizebox{.96\linewidth}{!}{\begin{tikzpicture}[every node/.style={font=\small},>=stealth]
+\foreach \x/\name in {0/Runner,3/Design,6/Label simulator,9/Evaluator}{
+\node at (\x,0){\name};\draw[dashed] (\x,-.3)--(\x,-3.7);}
+\draw[->](0,-.7)--node[above]{scores, budget}(3,-.7);
+\draw[->](3,-1.4)--node[above]{review IDs}(6,-1.4);
+\draw[->](6,-2.1)--node[above]{visible labels}(3,-2.1);
+\draw[->](3,-2.8)--node[above]{interval and action}(9,-2.8);
+\draw[->](0,-3.5)--node[above]{full-label gain for comparison}(9,-3.5);
+\end{tikzpicture}}

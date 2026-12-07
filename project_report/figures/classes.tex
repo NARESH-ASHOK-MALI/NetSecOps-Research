@@ -1,0 +1,13 @@
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small,>=stealth,
+ t/.style={draw,rectangle split,rectangle split parts=2,align=left,inner sep=5pt},
+ fn/.style={draw,rounded corners,align=center,inner sep=4pt}]
+\node[fn](api) at (0,2.2){API request handlers};
+\node[t](schema) at (-4.1,2.2){PredictRequest\nodepart{second}amount, source\_ip\\timestamp};
+\node[t](drift) at (4.1,2.2){DriftDetector\nodepart{second}add\_prediction(\ldots)};
+\node[fn](load) at (-4.1,0){Serving module\\load\_model(version)};
+\node[t](p) at (0,0){TrainingPipeline\nodepart{second}validate\_model(version)};
+\node[t](reg) at (4.1,0){ModelRegistry\nodepart{second}find\_version(version)\\load\_model\_version(\ldots)};
+\draw[->](api)--(schema);\draw[->](api)--(drift);\draw[->](api)--(p);
+\draw[->](load)--(p);\draw[->](p)--(reg);
+\draw[->](load.south)--++(0,-.7)-|(reg.south);
+\end{tikzpicture}}

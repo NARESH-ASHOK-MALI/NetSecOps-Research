@@ -1,0 +1,56 @@
+\subsection{What the fixed prefix identifies}
+Condition on fixed score rankings, a preselected budget and an immutable binary outcome for each transaction. Common alerts cancel. Write $c=\sum_{i\in F}d_i y_i$ for the mature signed prefix total. The unreviewed challenger-only and incumbent-only strata have sizes $A,B$ and unknown fraud counts $a,b$. Then $K\Delta=c+a-b$. Independent simple random samples of $u,v$ rows without replacement have inclusions $u/A,v/B$, respectively. Prefix inclusion is one. If an outcome with nonzero coefficient has zero inclusion, a design-unbiased estimate of the whole contrast need not exist. After any reviews, write $s$ for the observed signed fraud sum and $U_+,U_-$ for unresolved disagreements. The logical gain bounds are $[(s-U_-)/K,(s+U_+)/K]$. Assigning the missing binary labels to their adverse or favourable endpoints attains these limits. Pending labels remain unresolved.
+
+\subsection{Exact rejection regions and finite power}
+For feasible integer counts define
+\begin{align}
+ h(x;A,a,u)&=\binom{a}{x}\binom{A-a}{u-x}/\binom{A}{u},\\
+ P_{a,b}(x,z)&=h(x;A,a,u)h(z;B,b,v).
+\end{align}
+An infeasible observation has mass zero. Let $\mathcal N=\{(a,b):0\leq a\leq A,0\leq b\leq B, a-b\leq\lfloor .01K\rfloor-c\}$. For positive sample sizes, the HT ordering is $T=A x/u-B z/v$. The common prefix and normalization do not affect ranking. A profile-likelihood ordering is
+\[
+ T(x,z)=-\frac{\max_{(a,b)\in\mathcal N}P_{a,b}(x,z)}
+ {\max_{0\leq a\leq A,\ 0\leq b\leq B}P_{a,b}(x,z)}.
+\]
+A higher value gives stronger evidence for promotion. Both are calibrated by
+\begin{equation}
+ p(o)=\max_{(a,b)\in\mathcal N}
+  \sum_{o':T(o')\ge T(o)}P_{a,b}(o').
+\end{equation}
+For any null pair, this supremum is at least the inclusive tail probability at that pair. Rejecting at $p\leq\alpha$ therefore has probability at most $\alpha$ for that pair, also in the presence of ties. The implementation uses rational comparisons and includes every feasible nuisance count in the likelihood calculation. For a rejection region increasing in $x$ and decreasing in $z$, stochastic ordering makes the smallest feasible $b$ least favourable for each fixed $a$. The code checks the ordering on the outcome grid before using this shortcut. A nonmonotone ordering falls back to the full null.
+
+Write $R(o)$ for the rejection indicator. Exact power at a specified alternative is $\sum_o P_{a,b}(o)R(o)$, and attained size is its maximum over the null. To compare at equal attained size a randomized diagnostic adds a common rejection probability at the next tied level. For each null pair with positive mass there, divide remaining size by that mass and take the minimum, capped at one. Sample-independent specification is essential. Selecting a favourable ordering after seeing the observations would invalidate its nominal interpretation.
+
+The original projected rule inverts separate hypergeometric tails with probability $1/80$ per tail for the two strata. A false lower-bound promotion can arise from either of two one-sided errors, giving budget $1/40$. At each allocation we enumerate the two counts and add the probability of every outcome for which the projected lower bound exceeds the margin. The hindsight frontier maximises that conditional probability over all feasible integer splits of the reserve. Its use of alternative counts makes it a diagnostic. On ULB the favourable 9/25 event has probability $\binom{9}{2}/\binom{125}{2}$; it requires finding both challenger-only frauds.
+
+\subsection{Acquisition probabilities and estimators}
+The HT estimator~\cite{ht1952} uses marginal inclusion probabilities. For $q$ independent reserve draws of mass $w_i$ that probability is $1-(1-w_i)^q$. The with-replacement interval uses the original draw multiplicities. For successive sampling without replacement the known probability is instead conditional on the previous draws. In the residual disagreement pool of size $N_D$, review $M=\min(q,N_D)$ rows. At step $j$ uniform sampling gives $p_j(i)=1/|U_j|$ on the remaining rows $U_j$. The Hara adaptation gives
+\[
+ p_j(i)=.2/|U_j|+.8\,w_i/\textstyle\sum_{k\in U_j} w_k,
+\]
+where $w_i$ is the mean predicted fraud probability floored at $10^{-12}$. The floor on uniform exploration supplies support. The remaining probability uses a frozen proxy for absolute signed loss; the study does not fit an online surrogate.
+
+Let $f_i=d_i y_i$ and let $i_j$ be the selected row. The corrected total $Z_j=\sum_{k<j}f_{i_k}+f_{i_j}/p_j(i_j)$ has conditional expectation $\sum_i f_i$ because summing over the next draw recovers the remaining total. PURE averages these totals equally. LURE uses weights
+\[
+ v_j=\frac{N_D(N_D-M)}{M(N_D-j)(N_D-j+1)},\quad j=1,\ldots,M.
+\]
+For $0<M<N_D$ they telescope to one. At census use the known total directly. Add $c$ and divide by $K$. With exploration fraction $\epsilon$, the conditional range width of $Z_j$ is bounded by $R_j=2(N_D-j+1)/\epsilon$. The two-sided 95\% error radius on the residual total is $\sqrt{\log(40)\sum_j(v_jR_j)^2/2}$. This follows by iterating the conditional bounded-increment mgf inequality. Intersect with the logical interval and revert to the logical interval on empty intersection. With $\epsilon=.2$ the valid worst-case penalty can exceed the observed variation substantially. Service yield counts every distinct review, including fixed-prefix and filler reviews.
+
+\subsection{Time, filtration and pending outcomes}
+Condition on an exogenous finite path of populations and deterministic capacities $K_b$. Audit randomizations are independent within the two strata and across blocks. Every block serves $.6K_b$ common alerts and $.2K_b$ incumbent-only prefix alerts. From remaining minus and plus strata of $.2K_b$ and $.4K_b$ sample $.1K_b$ each. Write $F_b$ for prefix frauds, $X_b,Z_b$ for plus and minus audit frauds, and $G_b$ for the true signed total. The mature estimate is $H_b=4X_b-2Z_b-F_b$. The audit-error filtration reveals selected indices and their latent complete outcomes at each block end, with population path fixed. Writing $\mathcal F_{b-1}$ for that past, $E[H_b-G_b\mid\mathcal F_{b-1}]=0$. Operational stopping sees only the selected indices and labels arrived by the look. Assuming immutable labels, the latent complete total is always among their possible binary completions.
+
+For prespecified blocks $J$, define $D=\sum_{b\in J}K_b$ and target $\sum_{b\in J}G_b/D$. The convex comparison for sampling without replacement~\cite{hoeffding1963} gives the usual with-replacement binary mgf bound for each stratum mean. Independence and weights $M_s/D$ for stratum sizes $M_s$ and sample sizes $n_s$ give a two-sided radius
+\[
+ r=\sqrt{\frac{\log(2/\delta)}{2D^2}
+              \sum_{s\in J^*}M_s^2/n_s},
+\]
+where $J^*$ contains the two random strata of every block in $J$. Add and subtract $r$ from the upper and lower feasible completed HT estimates, respectively, and clip to $[-.4,.4]$. This contains the mature-label interval after clipping, path by path. No assumption of equal response speed by class is required. Simulated reporting lags of zero, one and two blocks have probabilities $(.55,.30,.15)$ for positives and $(.85,.10,.05)$ for negatives.
+
+For the fixed look at 24, use $\delta=.05/3$ for each of three targets. At block-end look $t$, the anytime rule uses $.05/[3t(t+1)]$ per target. Summing over looks and targets gives .05. Simultaneous coverage therefore survives stopping on any observed decisive boundary. These results apply separately to the fixed and spending families. They do not cover new data-dependent targets, adaptive capacities, unlimited candidate selection or interventions that change future populations.
+
+For the exploratory normal mixture let $S_t=\sum_{b\leq t}(H_b-G_b)$, $V_t=\sum_{b\leq t}K_b/2$ and $\rho=\sum_{b=1}^4 K_b/2$. The same mgf bound makes $\exp(\lambda S_t-\lambda^2V_t/2)$ a nonnegative supermartingale in the latent audit filtration. Integrating over $\lambda\sim N(0,1/\rho)$ gives
+\[
+ E_t=\sqrt{\rho/(V_t+\rho)}\exp\{S_t^2/[2(V_t+\rho)]\}.
+\]
+Ville's inequality bounds the probability of ever exceeding $1/\alpha$ by $\alpha$. Inversion at $\alpha=.05/3$ gives a two-sided cumulative-total radius of
+$\sqrt{(V_t+\rho)[\log(1+V_t/\rho)-2\log\alpha]}$. Divide by cumulative capacity and widen over pending completions as above. This is an experimental application conditional on this design. It measures accumulated historical performance under optional stopping. It does not supply an e-value for the next-period gain.

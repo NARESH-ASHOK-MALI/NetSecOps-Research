@@ -1,0 +1,117 @@
+\begin{thebibliography}{10}
+
+\bibitem{carcillo2018}
+F.~Carcillo, Y.-A.~L. Borgne, O.~Caelen, and G.~Bontempi, ``{Streaming Active
+  Learning Strategies for Real-Life Credit Card Fraud Detection: Assessment and
+  Visualization},'' {\em International Journal of Data Science and Analytics},
+  vol.~5, pp.~285--300, 2018.
+
+\bibitem{dal2018}
+A.~D. Pozzolo, G.~Boracchi, O.~Caelen, C.~Alippi, and G.~Bontempi, ``{Credit
+  Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy},''
+  {\em IEEE Transactions on Neural Networks and Learning Systems}, vol.~29,
+  pp.~3784--3797, 2018.
+
+\bibitem{nguyen2022}
+V.~B. Nguyen, K.~G. Dastidar, M.~Granitzer, and W.~Siblini, ``{The Importance
+  of Future Information in Credit Card Fraud Detection},'' in {\em AISTATS},
+  pp.~10067--10077, 2022.
+
+\bibitem{hoppner2022}
+S.~Höppner, B.~Baesens, W.~Verbeke, and T.~Verdonck, ``{Instance-Dependent
+  Cost-Sensitive Learning for Detecting Transfer Fraud},'' {\em European
+  Journal of Operational Research}, vol.~297, pp.~291--300, 2022.
+
+\bibitem{sawade2010}
+C.~Sawade, N.~Landwehr, S.~Bickel, and T.~Scheffer, ``{Active Risk
+  Estimation},'' in {\em ICML}, 2010.
+
+\bibitem{sawade2012}
+C.~Sawade, N.~Landwehr, and T.~Scheffer, ``{Active Comparison of Prediction
+  Models},'' in {\em NeurIPS}, 2012.
+
+\bibitem{kossen2021}
+J.~Kossen, S.~Farquhar, Y.~Gal, and T.~Rainforth, ``{Active Testing:
+  Sample-Efficient Model Evaluation},'' in {\em ICML}, pp.~5753--5763, 2021.
+
+\bibitem{kossen2022}
+J.~Kossen, S.~Farquhar, Y.~Gal, and T.~Rainforth, ``{Active Surrogate
+  Estimators: An Active Learning Approach to Label-Efficient Model
+  Evaluation},'' in {\em NeurIPS}, pp.~24557--24570, 2022.
+
+\bibitem{hara2024}
+S.~Hara, M.~Matsuura, J.~Honda, and S.~Ito, ``{Active Model Selection: A
+  Variance Minimization Approach},'' {\em Machine Learning}, vol.~113,
+  pp.~8327--8345, 2024.
+
+\bibitem{shang2023}
+H.~Shang, J.-M. Langlois, K.~Tsioutsiouliklis, and C.~Kang, ``{Precision/Recall
+  on Imbalanced Test Data},'' in {\em AISTATS}, pp.~9879--9891, 2023.
+
+\bibitem{botos2024}
+B.~Csaba, W.~Zhang, M.~Müller, S.-N. Lim, M.~Elhoseiny, P.~H.~S. Torr, and
+  A.~Bibi, ``{Label Delay in Online Continual Learning},'' in {\em NeurIPS},
+  pp.~119976--120012, 2024.
+
+\bibitem{dudik2011}
+M.~Dudík, J.~Langford, and L.~Li, ``{Doubly Robust Policy Evaluation and
+  Learning},'' in {\em ICML}, 2011.
+
+\bibitem{waudby2020}
+I.~Waudby-Smith and A.~Ramdas, ``Confidence sequences for sampling without
+  replacement,'' in {\em Advances in Neural Information Processing Systems},
+  vol.~33, 2020.
+
+\bibitem{howard2021}
+S.~R. Howard, A.~Ramdas, J.~McAuliffe, and J.~Sekhon, ``Time-uniform,
+  nonparametric, nonasymptotic confidence sequences,'' {\em Annals of
+  Statistics}, vol.~49, pp.~1055--1080, 2021.
+
+\bibitem{scarff2018}
+F.~Carcillo, A.~Dal~Pozzolo, Y.-A. Le~Borgne, O.~Caelen, Y.~Mazzer, and
+  G.~Bontempi, ``{SCARFF}: A scalable framework for streaming credit card fraud
+  detection with spark,'' {\em Information Fusion}, vol.~41, pp.~182--194,
+  2018.
+
+\bibitem{wu2021chacha}
+Q.~Wu, C.~Wang, J.~Langford, P.~Mineiro, and M.~Rossi, ``{ChaCha for Online
+  AutoML},'' in {\em International Conference on Machine Learning},
+  pp.~11263--11273, 2021.
+
+\bibitem{arf2017}
+H.~M. Gomes, A.~Bifet, J.~Read, J.~P. Barddal, F.~Enembreck, B.~Pfharinger,
+  G.~Holmes, and T.~Abdessalem, ``Adaptive random forests for evolving data
+  stream classification,'' {\em Machine Learning}, vol.~106, pp.~1469--1495,
+  2017.
+
+\bibitem{lu2017dwm}
+Y.~Lu, Y.-m. Cheung, and Y.~Y. Tang, ``Dynamic weighted majority for
+  incremental learning of imbalanced data streams with concept drift,'' in {\em
+  IJCAI}, pp.~2393--2399, 2017.
+
+\bibitem{ieeedata}
+{IEEE Computational Intelligence Society} and {Vesta Corporation}, ``{IEEE-CIS
+  Fraud Detection}.'' Kaggle competition, labelled transaction table, 2019.
+\newblock \url{https://www.kaggle.com/c/ieee-fraud-detection/data}.
+
+\bibitem{ht1952}
+D.~G. Horvitz and D.~J. Thompson, ``A generalization of sampling without
+  replacement from a finite universe,'' {\em Journal of the American
+  Statistical Association}, vol.~47, pp.~663--685, 1952.
+
+\bibitem{hoeffding1963}
+W.~Hoeffding, ``Probability inequalities for sums of bounded random
+  variables,'' {\em Journal of the American Statistical Association}, vol.~58,
+  pp.~13--30, 1963.
+
+\bibitem{ulbdata}
+{Machine Learning Group, Universit\'e libre de Bruxelles} and {Worldline},
+  ``Credit card fraud detection.'' Kaggle dataset.
+\newblock \url{https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud}.
+
+\bibitem{mozannar2020}
+H.~Mozannar and D.~Sontag, ``Consistent estimators for learning to defer to an
+  expert,'' in {\em International Conference on Machine Learning}, vol.~119,
+  pp.~7076--7087, 2020.
+
+\end{thebibliography}

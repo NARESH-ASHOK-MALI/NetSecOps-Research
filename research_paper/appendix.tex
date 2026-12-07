@@ -1,0 +1,46 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,url,microtype,booktabs,graphicx,pgfplots,float}
+\pgfplotsset{compat=1.17}
+\title{NetSecOps Research Supplementary Appendix\\\large Sampling, switching and replay under selective feedback}
+\author{Supplement to the unified research manuscript}
+\date{}
+\begin{document}\maketitle
+\section{What each comparison measures}
+The service receives 100 synthetic transactions per block and queues 20 cases for review. Its six derived features belong to the local serving contract. The historical replay consumes frozen rankings from each dataset's own feature contract. It can compare the active queue with alternatives under the same eventual ground truth. It cannot observe investigator response times or actual losses prevented.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Experiment & Allocation & Unit of interpretation\\\midrule
+Original statistical study & 1\% capacity, 20\% reserve & One fixed source block\\
+Historical trajectories & 1\% capacity, 20 or 50\% reserve & Four periods, conditional on history\\
+Fitted simulations & 12 of 600, 50\% reserve & Eight periods per environment\\
+Constructed margins & 200 of 1,000, 50\% reserve & Eight periods per constructed history\\
+Service demonstration & 20 of 100, 50\% reserve & A local serving transition\\\bottomrule
+\end{tabular}\end{center}
+For period $b$ let $H_b(v)$ count frauds in model $v$'s top $K_b$ alerts and let $a_b$ be the version in use before reviews arrive. Capture is $\sum_b H_b(a_b)$ and regret is $\sum_b[\max_v H_b(v)-H_b(a_b)]$, taking the maximum only over available candidates. A harmful switch satisfies $a_b\ne a_{b-1}$ and $H_b(a_b)<H_b(a_{b-1})$. An inferior period can also occur without switching. Review yield counts actual frauds among the selected cases. Sampling alternatives can therefore produce more, or fewer, investigated frauds than are in the active list.
+\section{From a source block to a decision}
+The challenger is fixed before sampling. Draw the operational prefix and sample the two disagreement strata with their declared probabilities. Store the sampled identifiers or a reproducible seed and digest. Record the complete-label arrival boundary. At the decision boundary, use only a matured comparison for the active ordered pair. The estimate, bound and decision refer to the sampled source block. A promoted model first affects the following period. Retain the previously active model and evaluate both rankings on that following period to measure the consequence. A final recommendation has no opportunity to affect the stream. The source-period false-promotion count includes final recommendations. The applied-change count excludes them.
+\input{appendix-body}
+\section{Sensitivity to the environment}
+Table~\ref{tab:all} gives means across 24 independently fitted histories per mechanism. Every history has 96 alert slots. The delay scenario releases a comparison only when its selected outcomes have arrived. In noisy settings, labels used for decisions can differ from the evaluation truth. Equal model copies yield identical lists and no directional contrast. The balanced mechanism makes the two predictors comparable in expectation across histories, while realised period gains may differ.
+\begin{table}[H]\centering\small\input{../shared/unified-regimes}
+\caption{Mean frauds in the active alert lists. The three-point rule uses a larger practical threshold. The cooldown rule also requires two observed discordant frauds. The recent rule needs consecutive evidence on the same pair.}\label{tab:all}\end{table}
+Table~\ref{tab:marg} isolates small gains that a 12-slot list cannot resolve. Among 1,000 cases each list has 200 entries, with 120 shared recommendations. Twenty-four shared cases and twelve incumbent-only cases are fraudulent. Varying the alternative-only fraud count from ten to eighteen gives the specified gains. Each period randomises positions within these constructed lists. Forty seeds quantify variation conditional on this mechanism.
+\begin{table}[H]\centering\small\input{../shared/unified-margin}
+\caption{Mean detections, false source-period promotions and applied changes for greedy (G) and the directional bound (B). The strict promotion margin is one percentage point (pp).}\label{tab:marg}\end{table}
+\begin{table}[H]\centering\small\input{../shared/unified-feedback}
+\caption{Mean detections across all later scoring periods, including the shared warm-up, for each refitting schedule. Each history has eight periods. Label noise flips ten percent in expectation. Targeted review compares the currently used ranking with the other original candidate.}\end{table}
+The refit experiment evaluates later, fully labelled alert lists. Each newly fitted model first scores the subsequent period. Triggered fitting requires reviewed Brier loss above 0.18 on the latest arrived batch. Both refitting rules require two observed classes and at least 20 accumulated outcomes. Identical frozen capture across review allocations follows from identical rankings. Reviewer noise affects training even when subsequent performance is measured against the original truth.
+\begin{figure}[H]\centering\begin{minipage}{.8\linewidth}\input{../shared/unified-control}\end{minipage}
+\caption{Earlier functional control. The fraud mechanism switches sign halfway through each eight-period history. Lines average twelve seeds and show the cost of an extra period of label delay.}\end{figure}
+\section{Reproduction and interpretation}
+The protocol and the separate constructed-margin lock accompany the scripts in \path{research/unified}. Historical seeds are 84000--84099. Simulation seeds are 91400--91423 and constructed-list seeds are 92100--92139. Audit randomness is shared between policies facing the same pair and period. For the three-candidate IEEE panel the highest-ranked remaining development alternative is offered first. Later periods use the period index modulo the number of remaining alternatives. Pool membership stays fixed in this experiment. The code logs candidate identity, before and after state, evidence source period, arrival boundary, charge, queue yield and subsequent capture. Independent environments are the unit for descriptive paired simulation intervals. Quantiles over repeated historical audits instead describe the same four periods.
+\begin{verbatim}
+python research/unified/replay.py /tmp/net-new-replay
+python research/unified/margin.py /tmp/net-new-margin.csv.gz
+python research/unified/feedback.py /tmp/net-new-feedback.csv
+python research/unified/performance.py /tmp/net-new-runtime.json
+python research/unified/journal.py /tmp/net-new-journal.json
+\end{verbatim}
+Run from the research workspace with the input versions and private frozen arrays identified in the reproduction record. The replay requires a new output directory. The supplementary scripts retain paired differences, empirical quantiles and descriptive mean intervals for each comparator. For a single-worker profile the isolated median times were 0.002 ms for JSON parsing, 0.002 ms for request validation, 0.006 ms for feature construction, 0.150 ms for opening SQLite, 0.305 ms for an event insert and 14.781 ms for committing it. These isolated timings use different fixtures from the HTTP workloads. Transport, logging and lock wait were not individually instrumented. Sustained throughput at a specified latency threshold, crash injection during commit and prospective human review require separate experiments.
+\input{appendix-references.tex}
+\end{document}

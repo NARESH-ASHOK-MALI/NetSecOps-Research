@@ -1,0 +1,174 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tikz,pgfplots,url,cite,microtype}
+\usetikzlibrary{positioning,arrows.meta}
+\pgfplotsset{compat=1.17}
+\title{NetSecOps: Adaptive Model Switching for Streaming Fraud Detection under Selective Human Feedback}
+
+\author{%
+\begin{tabular}{@{}c@{}c@{}c@{}}
+%
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Tejas Santosh Nalawade\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510720.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Naresh Mali\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510762.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Sahil Khamkar\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510268.dit@dypvp.edu.in}
+\end{minipage}
+%
+\end{tabular}
+\\[1.2em]
+%
+\begin{tabular}{@{}c@{\hspace{0.013\textwidth}}c@{}}
+%
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Hitesh Khare\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510739.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Payal Wankhade\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{payal.wankhade@dypvp.edu.in}\\
+    Assistant Professor
+\end{minipage}
+%
+\end{tabular}
+}
+
+\begin{document}\maketitle
+\begin{abstract}
+Replacing a fraud model requires evidence about cases the current model may never flag. NetSecOps scores each payment with an active model and a compatible alternative, spends part of a fixed investigation budget on their disagreements, and can use verified outcomes to change the model serving subsequent transactions. We evaluate the system using two historical streams, controlled changes in the fraud mechanism and a local service with persistent feedback and rollback. Across 100 audit trajectories per historical policy and reserve, switching matched the development-selected static models. Starting with an older logistic model instead made switching appear beneficial on IEEE-CIS. In simulation, requiring a confidence bound prevented unnecessary replacements when the rankings had similar utility. It also delayed beneficial replacements after sustained change. These results identify an engineering tradeoff between spending reviews to justify a change and capturing fraud while waiting for that evidence.
+\end{abstract}
+\begin{IEEEkeywords}fraud detection, model management, selective feedback, finite-population sampling, concept drift\end{IEEEkeywords}
+
+\section{Introduction}
+Consider a service that can investigate one payment in every hundred. A replacement classifier produces a different list of suspicious payments. The team has a practical decision to make before the next list arrives. Some disputed cases may take days to resolve. Others will never be investigated if the service follows only its current recommendations. A change in the average score can prompt an investigation, but it reveals little about which list contains more fraud.
+
+NetSecOps implements the decision from the first paired prediction to the first prediction issued by the replacement. We study the value of switching after competent initial selection, the cost of demanding statistical evidence, and the effect of the review policy on later learning. We also measure what the serving implementation does when several clients submit transactions during model management. An operational demonstration and a retrospective policy experiment answer different questions: one can verify that the estimator changed, while the other can compare the resulting alert list with alternatives on the same payments.
+
+\section{Basic Principle of Operation}
+The active model issues the risk score consumed by the service. A shadow model scores the same input without affecting that response. At a block boundary the service ranks the payments under each model. Investigators keep a prefix of the active queue and spend some remaining reviews on cases where the two lists differ. The service stores the analyst's judgement and its availability time alongside the original prediction ID. A verified revision can inform the next decision. When enough evidence accumulates within an eligible closed block, the service validates the proposed artifact and activates it. An inconclusive comparison leaves the current estimator serving requests.
+
+\begin{figure}[tb]\centering\input{../shared/unified-operation}
+\caption{The local feedback loop. The dashed path applies the selected version to the next scoring request. Receipt of a label and a change of model are separate recorded events.}\label{fig:loop}\end{figure}
+
+Suppose, for illustration, that two lists each contain 100 payments and share 60. Establishing that a shared payment was fraudulent adds one detection to each model. The difference stays unchanged. A fraud found only in the proposed list adds one to its advantage. A fraud found only in the current list subtracts one. An investigator comparing the models therefore needs evidence from both disagreement groups. Reserving capacity for this purpose can displace an alert the service would otherwise investigate immediately.
+
+\begin{figure}[tb]\centering\input{../shared/unified-disagree}
+\caption{Illustrative alert lists. The 60 shared recommendations have zero weight in the comparison. The two sets of 40 carry opposite signs.}\label{fig:overlap}\end{figure}
+
+\section{Related Work}
+SCARFF models the distinction between rapid investigator feedback and later fraud labels in a streaming financial application~\cite{scarff2018,dal2018}. Active learning for transaction fraud explicitly explores cases outside the highest-risk queue~\cite{carcillo2018}. These systems motivate keeping investigation yield visible when reviews are also used for learning. Future information in a transaction history can materially change reported detection quality~\cite{nguyen2022}. We preserve the ordering of training, development, scoring and label release.
+
+ChaCha is a close precedent for maintaining a champion and comparing challengers online under computational constraints~\cite{wu2021chacha}. Its loss-feedback setting differs from a fixed-capacity queue in which investigators verify selected rows. Adaptive random forests and dynamic weighted ensembles update components or expert weights as evidence changes~\cite{arf2017,lu2017dwm}. Our service replaces one complete, versioned pipeline and can restore its predecessor. A direct benchmark against an ensemble observing every label would give the methods different information. We compare alternative decision rules on the same candidate pool and label budget.
+
+Learning to defer trains a classifier and a rejection rule to assign individual decisions to an expert~\cite{mozannar2020}. Here the investigator supplies a label that may change the model serving later transactions. Active model comparison, active testing and variance-aware acquisition address different ways of using limited labels efficiently~\cite{sawade2012,kossen2021,hara2024}. We use inclusion probabilities to compare two finite ranked lists and then follow what happens to the next queue when the comparison changes the serving model. The contribution is the working lifecycle and its empirical evaluation. The experiments provide no claim of a new general-purpose estimator or superiority over the published systems.
+
+\section{System Design}
+The workstation receives an amount, IPv4 address, UTC event timestamp and transaction identifier. Six deterministic features encode amount, address components and time. The service looks up the active version, scores the input with both pipelines and commits the paired record to SQLite. An exact retry returns the original prediction even if the active model has since changed. Conflicting reuse of the identifier fails. Preprocessing is part of the fitted pipeline. The historical adapters use different contracts: the 17-field IEEE-CIS model and anonymised European card models cannot consume a local six-feature request.
+
+Training creates a candidate. A checksum, feature schema, class order and smoke prediction are checked before it can become active. A write transaction retires the incumbent, activates the replacement and stores the transition together. A unique index enforces at most one active row. Rollback verifies the caller's expected version and validates the preceding model. This protects subsequent scoring from a stale administrative command. During fitting the currently active version remains available. Figure~\ref{fig:life} shows the states that carry operational consequences.
+
+\begin{figure}[tb]\centering\input{../shared/unified-lifecycle}
+\caption{Serving lifecycle. Successful validation makes a model eligible. The promotion transaction changes the serving pointer. A failed candidate integrity check can remove the shadow model from consideration.}\label{fig:life}\end{figure}
+
+\section{Selecting a Replacement}
+Let $A_b(m)$ be model $m$'s top $K_b$ transactions in period $b$, with chronological row order breaking ties. The active model $a$ and challenger $c$ are fixed before their outcomes are observed. Write $y_i=1$ for a verified fraud and $0$ for a legitimate payment. The indicator difference $d_i=\mathbf1\{i\in A_b(c)\}-\mathbf1\{i\in A_b(a)\}$ gives the signs in Fig.~\ref{fig:overlap}. The full-information gain on the completed queue is
+\begin{equation}
+\Delta_b=\frac{1}{K_b}\sum_i d_i y_i.
+\end{equation}
+A gain of 0.01 corresponds to one extra fraudulent payment per hundred alert slots. Outcomes outside the reviewed sample are ordinarily unknown to the controller. The offline evaluator uses complete labels to measure capture and assess decisions.
+
+Let $F$ denote the fixed incumbent prefix and $Q$ the random audit sample. Within the remaining positive and negative disagreement groups, sample uniformly without replacement. If all contributing rows have positive inclusion probability $\pi_i$ and the selected labels have arrived, the Horvitz--Thompson estimate~\cite{ht1952} is
+\begin{equation}
+\widehat{\Delta}_b=
+\frac{\sum_{i\in F}d_i y_i + \sum_{i\in Q}d_i y_i/\pi_i}{K_b}.
+\end{equation}
+A sampled case represents the reciprocal of its inclusion probability. An unreviewed disagreement with no sampling support can prevent identification. Unused slots return to service and count towards review yield. These service-only fillers carry no expansion weight.
+
+Greedy switching acts when the estimate exceeds 0.01. The statistical rule inverts hypergeometric tails separately for the two residual fraud totals. It subtracts the upper incumbent-only total from the lower challenger-only total, adds the known prefix and divides by capacity. Only a lower limit strictly above 0.01 permits promotion. At the implemented two-stratum tail allocation the lower limit spends at most 0.025 one-sided error for a fixed pair and completed block. It says nothing directly about an unseen period. Each model's stable ranking costs $O(N_b\log N_b)$ time and $O(N_b)$ working space. The generated queue stores only $K_b$ selected identifiers alongside the durable paired predictions.
+
+\section{Human Review and Delayed Supervision}
+A review has two uses. It resolves a payment and, when appropriately sampled, helps compare models. We record both the number of frauds in the active list and the number among the payments actually investigated. These can differ at exactly the same workload. A provisional judgement stays pending. The latest mature verified revision for each prediction enters label-dependent monitoring. A corrected label leaves the original score and version intact.
+
+The local service can fit a candidate after at least 20 verified outcomes. It uses earlier events for fitting and a later quarter for validation. A fit on selectively investigated cases may generalise poorly to the rest of the stream. In the evaluation below we score feedback-trained candidates on the full next period. Simulated reviewers supply the experimental labels. A local operator's verification is an attestation and its accuracy has not been measured with human participants.
+
+\section{Statistical Reliability}
+A period can contain many disagreements and still reveal little about fraud. On the only European card period with an above-margin challenger gain in the original 20\% reserve study, two fraudulent disagreements accounted for the entire advantage. Even choosing the split of the 34 audit reviews with knowledge of the full population yielded only 0.465\% maximum promotion probability for the projected interval. An exact profile-likelihood ordering achieved 1.755\% power under equal allocation at the same one-sided 2.5\% error budget. Exact testing can improve on a conservative projection, but sparse informative outcomes still limit power.
+
+Acquisition and inference must be compared separately. On the earlier IEEE old/recent pair, a risk-weighted acquisition strategy found more frauds per review than uniform disagreement sampling (43.8\% versus 42.6\%). With the same conservative weighted bound it promoted on none of the draws, versus 98.75\% for uniform acquisition. More frauds in the review queue need not make the comparison more decisive.
+
+Pooling evidence over time changes the target. In a separate simulation of a sustained 14-point gain, a time-uniform cumulative rule reached a median decision at block five, compared with block 24 for a fixed horizon. Under a terminal reversal all 1,000 fixed cumulative promotions preceded an adverse next block. These experiments used prespecified paths and targets~\cite{howard2021,waudby2020}. The live controller uses the most recent eligible complete block with matching versions. Its simple boundary rule avoids treating a long-run historical average as today's ranking. The separately delivered supplementary appendix gives the exact ordering, nuisance-parameter maximisation, allocation frontier and error-spending construction.
+
+\section{Experimental Methodology}
+\textit{Historical panels.} Worldline/ULB~\cite{ulbdata} supplies 129,878 evaluation payments with 143 frauds across four ordered periods. Logistic regression and a random forest share the training prefix ending before elapsed second 69,120. On the intervening development period ending before second 103,680, their top-1\% precision was 18.89\% and 20.48\%. The forest therefore starts the primary experiment. For IEEE-CIS~\cite{ieeedata}, older and recent logistic pipelines fit on the first two successive fifths of elapsed time. A forest trains on their union. The next tenth calibrates probabilities and a further tenth selects by precision at capacity. The old model, recent model and forest attained 29.77\%, 67.60\% and 82.57\% there. All policies start from the forest in the three-model primary test. Four subsequent periods contain 209,725 payments and 7,652 frauds. The separate recovery experiment starts from the old model and offers the recent model.
+
+In each trajectory, the active state persists across periods. With three models, the alternatives are ordered by development performance and the period index cycles through that ordered list excluding the current incumbent. This schedules one comparison before labels arrive and avoids choosing the most favourable observed test statistic. We impose no simultaneous guarantee across the evolving trajectory. We repeat 100 audit seeds for each panel, policy and reserve (20\% and 50\%). Policies share random numbers for the same period and model pair. The full-label oracle chooses the highest-yield model in the same pool each period. Regret counts frauds lost relative to that oracle. A harmful applied switch means the new model captures fewer frauds than its predecessor in the new period. A false source-period promotion means the original gain failed to exceed the margin. The two errors answer different questions.
+
+\textit{Comparators.} Alongside fixed deployment, greedy selection and the directional confidence bound, we test a three-point switching threshold, a two-fraud minimum with one-boundary cooldown, and a recent-window rule. The latter requires lower limits from two consecutive comparisons of the same ordered pair to average above one point. It resets after replacement. It targets mean past gain and has no anytime guarantee. In small fitted-model simulations we also apply the earlier one-sided exact likelihood test at 0.025 using precisely the same draw. Its enumeration cost grows with the stratum sizes. These are prespecified alternatives, without outcome-driven threshold tuning.
+
+\textit{Simulations.} Twenty-four independent seeds each generate two separately fitted logistic models, 500 development cases and eight later periods of 600 transactions. Six covariates include informative and irrelevant features, a nonlinear interaction and a heavy-tailed amount. The generator varies the weight given to the two models' informative features, prevalence, reporting errors and availability. Twelve reviews per period make source-period gain discrete in steps of 8.33 points. A separate constructed-list experiment therefore resolves the one-point boundary. It uses 200 slots, 120 shared recommendations, 80 exclusive recommendations per model and 40 independent seeds. Full configuration and every regime appear in the supplement. The older transparent sign reversal and the 20-per-100 HTTP fixture are retained as functional controls.
+
+\section{Adaptive System Evaluation}
+\begin{table*}[t]\centering\caption{Four-period historical replay, 100 complete trajectories per cell. Detection columns count frauds in active lists. Changes is the mean number of applied greedy switches. Yield counts frauds in the bound policy's actual reviews.}\label{tab:history}
+\input{../shared/unified-history}
+\end{table*}
+The development-selected forest captured 1,714 frauds on IEEE-CIS and 117 on ULB. All six policies achieved the same capture total on every trajectory in each primary panel, at both reserves. Thus the paired empirical intervals for the difference in capture versus static service collapsed to zero on these particular histories. Identical totals can hide different paths. At 50\% reserve greedy made 0.35 applied changes per ULB trajectory, with a range of zero to two. Historical audit variability concerns the four fixed periods. It provides no estimate of variability across banks.
+
+Starting with the older IEEE logistic model gave a different answer. Greedy and the single-block bound found 1,296 frauds, compared with 764 for keeping that incumbent. The recent logistic model would already have found 1,409 if selected at development time. Requiring two eligible periods delayed recovery and reduced capture to 1,163. Figure~\ref{fig:trace} shows where the single-block switch took effect.
+\begin{figure}[tb]\centering\input{../shared/unified-trace}
+\caption{Measured IEEE recovery trajectory, audit seed 73201. Rows give period, model actually used, frauds/alert slots and gain interval in percentage points. After period one the proposed alternative is the old model, so the interval changes sign.}\label{fig:trace}\end{figure}
+
+\textit{When does waiting help?} With balanced synthetic mechanisms the gate averaged 67.58 detections versus 66.38 for greedy. The paired difference was 1.21 frauds per 96 alerts (descriptive 95\% $t$ interval $-0.70$ to 3.12). Greedy made 3.46 applied changes, including 1.29 harmful changes per history. The gate made none. With intermittent challenger superiority the gate gained 8.88 captures over greedy (5.92 to 11.83), although continued static service yielded 76.96 compared with 74.62 for the gate. Under sustained abrupt change the order reversed: greedy captured 80.67, the exact test 74.83 and the bound 66.96. Requiring the bound cost 13.71 captures against greedy (11.19 to 16.22). The simple cooldown rule reached 81.29. Figure~\ref{fig:trade} shows the consequences of waiting in different mechanisms.
+\begin{figure}[tb]\centering\input{../shared/unified-trade}
+\caption{Outcomes of 24 independent fitted-model histories per mechanism. Dots show means. A change can avoid an inferior future queue or apply too late to help. Brief denotes intermittent superiority.}\label{fig:trade}\end{figure}
+
+At exactly equal utility in the 200-slot constructed queues, greedy averaged 1.02 false source-period promotions in eight periods. The bound averaged zero. Both captured 288 frauds. A persistent 1.5-point gain gave greedy 308.02 captures and the bound 289.50. At a true one-point gain a false promotion under the strict practical-margin test can still increase fraud count. This distinction is essential when assigning an operational cost to a false decision.
+
+\textit{Does feedback improve later classifications?} We followed a frozen model, a periodic refit and a refit triggered by reviewed Brier loss above 0.18. Each fit used only released labels from earlier periods, with at least 20 cases and both classes. The first new fit could score only later transactions. All three policies had 12 reviews per period. With prompt, accurate targeted labels under abrupt change, mean future capture was 64.29, 65.46 and 68.62 respectively. Periodic fitting with uniform reviews captured 68.17. Under the same abrupt change, adding 10\% symmetric label noise reduced the uniform periodic result to 60.88. No returned labels produced no refit. These comparisons evaluate a forced feedback-trained candidate on all later payments. The deployed registry still requires evidence before promotion. Deterministic exclusions from a targeted sample preclude correcting every case by inverse weighting.
+
+\section{Engineering Performance}
+In the live demonstration two blocks of synthetic adjudications first retained and then replaced the active version. A payment with the same derived features received scores of 0.000909, 0.999629 and 0.000909 before activation, after activation and after rollback. Forty verified outcomes supplied 30 training and ten validation observations. The next prediction and the stored version confirm that the estimator changed. Fraud-detection quality is measured separately in the replays.
+
+The original sequential 300-request client measured 20.35 ms median and 25.00 ms p95 latency. We subsequently tested one, four and eight loopback clients issuing 160 requests per condition to one worker. Throughput was 49.14, 48.17 and 46.33 transactions/s; p95 latency was 23.52, 350.21 and 675.50 ms. All acknowledged predictions were present and correctly versioned. A shared write transaction keeps version changes atomic and serialises competing writers. Isolated medians were 0.158 ms for each fitted estimator, 0.380 ms to construct a review draw and 14.78 ms for a durable commit in the event-insert fixture. These timings have different boundaries and cannot be subtracted to identify HTTP overhead. The deserialisation cache keys the digest and model bytes. Earlier cold loads of the two artifacts took 0.90 and 0.73 ms.
+\begin{figure}[tb]\centering\input{../shared/unified-runtime}
+\caption{End-to-end latency percentiles on loopback. Each point summarises 160 transactions. The logarithmic scale shows how much the tail grows with concurrent requests.}\label{fig:runtime}\end{figure}
+Twelve duplicate requests retained their original provenance while promotion completed. During feedback training, 20 concurrent fresh requests all used the expected active version. The measured training call took 235.45 ms in this fixture. The tests measure local contention and persistence under a short workload. Two further runs per setting compared SQLite journals with the same request workload. Write-ahead logging delivered 62.36 and 63.91 requests/s with four clients, but only 36.16 and 38.50 with one. The default rollback journal delivered 46.45--48.56 and 46.34--49.34, respectively. These local results leave the preferred setting dependent on concurrency. Production throughput and a sustainable latency target require longer tests with representative traffic.
+
+\section{Discussion and Limitations}
+The switching decision trades the cost of unnecessary replacements against the frauds missed while evidence accumulates. The data provide no universal exchange rate for those costs. A starting model selected on development data left little room for either controller on the observed histories. A large, sustained reversal rewarded simple rapid switching. Near equality rewarded a cautious rule when replacement itself incurred a cost. These results favour making the practical margin and the cost of waiting explicit before choosing a default policy.
+
+The real evaluation periods were previously inspected, making the new historical comparisons exploratory. Synthetic seeds support paired comparisons within a generator. Scenarios sharing a seed do not supply independent evidence across regimes. Descriptive intervals are unadjusted across the regime grid. The real labels contain no observed investigator response times. The simulations omit investigator disagreement beyond the specified random errors. Gross flagged amounts, actual recoveries and customer harm can have different orderings. Private benchmark features cannot establish deployability at a financial institution. The application uses one trusted local worker and a demonstration login. Human participant performance and production security remain unmeasured.
+
+\section{Conclusion}
+NetSecOps can retain review provenance, fit a new candidate, activate it and restore its predecessor. In the strongest historical comparison, switching added no detections beyond competent initial model selection. Confidence requirements reduced unnecessary changes near equality and sometimes missed much of the value of a sustained improvement. A deployment decision should therefore be evaluated on what it does to later queues, including the cost of continuing to use the current model while waiting for labels.
+
+\input{main-references.tex}
+\end{document}

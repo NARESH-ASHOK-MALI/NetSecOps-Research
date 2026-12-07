@@ -1,0 +1,26 @@
+\chapter{Software Testing}\label{ch:nettests}
+\section{Type of Testing Used}
+Small finite populations permit exact unit checks of sampling probabilities, coverage and ties. Backend contracts exercise failure paths without a live deployment. A disposable local server exercised both rule-based scoring and an explicitly selected candidate. Production loads and long-term reliability require separate tests.
+\section{Test Cases and Test Results}
+\begin{table}[H]\centering\footnotesize\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ID and input & Expected output & Observed result\\\midrule
+S1: identical scores & No disagreement and exact zero interval & Passed for all five designs.\\
+S2: ties and restricted budgets & Stable ranking and $K$ unique reviews & Passed across fixture capacities, reserves and seeds.\\
+S3: full census and partial support & Exact oracle gain at census. Missing point under unsupported contribution. & Both assertions passed.\\
+S4: delayed labels & Hide future labels and widen bounds & Passed deadline and missing-label tests.\\
+S5: small populations & At least nominal coverage over samples & Exhaustive finite-stratum check passed.\\
+B1: timestamp zero & UTC epoch features & Test passed.\\
+B2: unavailable reference & Explicitly missing drift score & Test passed.\\
+B3: missing or weak candidate & Reject version and preserve previous snapshot & Test passed.\\
+B4: IEEE request to synthetic route & Reject request & HTTP 422 observed.\\
+I1: no selected model & Identify fallback and unavailable metrics & HTTP 200 for prediction, 503 for metrics.\\
+I2: select synthetic v1.0.0 & Consistent version and metrics & HTTP 200 for prediction and metrics.\\
+UI1: production compilation & Type check, bundle and lint succeed & All passed.\\\bottomrule
+\end{tabularx}\caption{Verification evidence on the study branch. S1--S5 group twelve individual study tests.}\end{table}
+The four backend unit tests and twelve study unit tests passed at the implementation checkpoint. The two HTTP smoke scripts passed against each scoring mode. A separate verification reconstructed all 126,000 decisions from their endpoints and independently recalculated 400 primary directional ULB intervals. The latter check tests the numerical implementation beyond agreement of rounded tables.
+
+\paragraph*{Checks on the extended study.} Small-population enumeration checked 1,650 design and threshold combinations, including 12,375 null populations and 37,125 ordering-specific comparisons. A deliberately nonmonotone ordering exercised the exhaustive fallback. Replays of the IEEE-CIS run reproduced the fitted artifact hashes and all 800 primary draw records. Delayed-interval spot checks reconstructed endpoints from saved arrival counts. These checks test calculations under the encoded design. They cannot validate the availability of anonymised features at a bank or the realism of simulated delays.
+
+\paragraph*{Adaptive lifecycle acceptance.} A controlled 100-event block produced 20 unique queued cases. Tests exercised abstention with missing outcomes, provisional, future and corrected labels, corrupt candidate rejection, a changed next prediction and rollback. A feedback fit registered a new candidate and preserved the active version. A controlled score shift requested reassessment. The browser submitted a provisional review and displayed its receipt. Intercepting the status request produced a visible error and removed the queue. Chapter 10 shows the observations. The acceptance matrix in the delivery verification record maps each requirement to its check.
+
+\paragraph*{Revision check.} On 7 December 2026 the eight backend and twelve sampling tests passed under Python 3.12 on revision \texttt{e8b2fef}. The separate restart fixture retained the prediction, its revision and the active version after restarting the service. In the concurrency run twelve exact retries returned the original version during replacement and twenty fresh requests during training used the expected version. No HTTP error occurred at one, four or eight clients in the 160-request runs.

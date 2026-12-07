@@ -1,0 +1,50 @@
+\chapter{Detailed Design Document}\label{ch:netdesign}
+\section{Introduction}
+The unit of deployment is a fitted pipeline for a particular input contract. A version accompanies every adaptive prediction. A replacement changes the estimator used for future requests. The ledger keeps earlier scores intact, including the comparison score computed before a label arrived.
+\section{Architectural Design}
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[n/.style={draw,rounded corners,align=center,font=\small,inner sep=6pt},>=stealth]
+\node[n](ui){React browser\\dashboard and analyst queue};
+\node[n,below=.7cm of ui](api){FastAPI routes\\score, review, reassess, retrain};
+\node[n,below left=.8cm and -.4cm of api](c){Controller\\UTC features, paired inference};
+\node[n,below right=.8cm and -.4cm of api](r){Study package\\review design and interval};
+\node[n,below=.95cm of c](db){Local SQLite\\models, predictions, revisions};
+\node[n,right=.6cm of db](trainer){scikit-learn pipeline\\fit and validate};
+\draw[<->](ui)--(api);\draw[<->](api)--(c);\draw[<->](c)--(r);\draw[<->](c)--(db);\draw[->](db)--(trainer);\draw[->](trainer)--(c);
+\end{tikzpicture}}
+\caption{Components and deployment on one workstation. The browser uses HTTP. The controller imports the study package and serialises registry writes in SQLite.}\label{fig:netarch}\end{figure}
+The historical data adapters run in a separate Python process. The IEEE-CIS trainer uses 17 transaction fields, median imputation, fitted classifiers and sigmoid calibration. ULB uses its own frozen rankings. Each adapter provides ordered score arrays to the replay. Neither historical contract accepts the live amount, address and timestamp request.
+\section{Data Design}
+\subsection{Internal software data structure}
+The controller stores a pipeline as bytes, its SHA-256, schema, version and development metadata. A logical prediction contains an ID, sequence, UTC timestamp, amount, address, six derived features, both versions, both scores and elapsed time. An exact retry with the original timestamp returns the existing row.
+\subsection{Global data structure}
+A unique partial index permits at most one active version. Bootstrap inserts one active and one validated version in one transaction. Replacement validates the requested bytes, feature width, class order and a test prediction, then retires the incumbent, activates the replacement and records the event in a single write transaction. Rollback checks the version expected by the caller.
+\subsection{Temporary data structure}
+At a block boundary two rankings, a random seed and a signed membership vector determine the review draw. Each queue position points to a prediction. A later decision reconstructs the same draw and joins only mature verified revisions. Retraining takes a snapshot of eligible labels and fits outside the registry write transaction.
+\subsection{Database description}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[n/.style={draw,rounded corners,align=center,inner sep=5pt,font=\small},>=stealth,font=\footnotesize]
+\node[n](m){models\\version, schema, digest};
+\node[n,right=2cm of m](p){predictions\\id, active, candidate, scores};
+\node[n,below=10mm of p](f){feedback\\id, revision, available};
+\node[n,below=10mm of m](q){reviews\\id, batch, position};
+\node[n,below=9mm of q](b){batches\\number, seed, evidence};
+\draw[->](m)--node[above]{two roles}(p);
+\draw[->](p)--node[right]{0 to many revisions}(f);
+\draw[->](p.south west)--node[above,sloped]{if selected}(q.north east);
+\draw[->](b)--node[right]{review slots}(q);
+\end{tikzpicture}\caption{Logical relationships in the local ledger. Feedback references the original prediction ID. Batches record the ordered model pair for a reproducible review draw.}\end{figure}
+\section{Component Design}
+\subsection{Class Diagram}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[n/.style={draw,align=center,inner sep=5pt,font=\small},>=stealth]
+\node[n](req){\texttt{Transaction}, \texttt{Review}, \texttt{Rollback}\\Typed API requests};
+\node[n,below=8mm of req](c){Controller module\\predict, submit, reassess, rollback};
+\node[n,below left=9mm and -6mm of c](des){\texttt{Design}\\sample, estimate};
+\node[n,below right=9mm and -6mm of c](pipe){Fitted \texttt{Pipeline}\\predict\_proba};
+\draw[->](req)--(c);\draw[->](c)--(des);\draw[->](c)--(pipe);
+\end{tikzpicture}\caption{Dependencies between the request types, controller functions and model or sampling objects.}\end{figure}
+\begin{figure}[H]\centering\input{../shared/unified-operation}
+\caption{The online prediction and review cycle. Training reads released labels and registers a candidate outside the scoring path.}\end{figure}
+\begin{figure}[H]\centering\input{../shared/unified-lifecycle}
+\caption{Activation and rollback. The enclosing write transaction retires the old version, activates its replacement and records both identifiers. An invalid candidate cannot take over the next score.}\end{figure}

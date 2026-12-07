@@ -1,0 +1,58 @@
+\relax 
+\citation{scarff2018,dal2018}
+\citation{carcillo2018}
+\citation{nguyen2022}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Basic Principle of Operation}{1}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The local feedback loop. The dashed path applies the selected version to the next scoring request. Receipt of a label and a change of model are separate recorded events.}}{1}{}\protected@file@percent }
+\newlabel{fig:loop}{{1}{1}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Illustrative alert lists. The 60 shared recommendations have zero weight in the comparison. The two sets of 40 carry opposite signs.}}{1}{}\protected@file@percent }
+\newlabel{fig:overlap}{{2}{1}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Related Work}{1}{}\protected@file@percent }
+\citation{wu2021chacha}
+\citation{arf2017,lu2017dwm}
+\citation{mozannar2020}
+\citation{sawade2012,kossen2021,hara2024}
+\citation{ht1952}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}System Design}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Selecting a Replacement}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Serving lifecycle. Successful validation makes a model eligible. The promotion transaction changes the serving pointer. A failed candidate integrity check can remove the shadow model from consideration.}}{2}{}\protected@file@percent }
+\newlabel{fig:life}{{3}{2}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Human Review and Delayed Supervision}{2}{}\protected@file@percent }
+\citation{howard2021,waudby2020}
+\citation{ulbdata}
+\citation{ieeedata}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Statistical Reliability}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Experimental Methodology}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Adaptive System Evaluation}{3}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Four-period historical replay, 100 complete trajectories per cell. Detection columns count frauds in active lists. Changes is the mean number of applied greedy switches. Yield counts frauds in the bound policy's actual reviews.}}{4}{}\protected@file@percent }
+\newlabel{tab:history}{{I}{4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Measured IEEE recovery trajectory, audit seed 73201. Rows give period, model actually used, frauds/alert slots and gain interval in percentage points. After period one the proposed alternative is the old model, so the interval changes sign.}}{4}{}\protected@file@percent }
+\newlabel{fig:trace}{{4}{4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Outcomes of 24 independent fitted-model histories per mechanism. Dots show means. A change can avoid an inferior future queue or apply too late to help. Brief denotes intermittent superiority.}}{4}{}\protected@file@percent }
+\newlabel{fig:trade}{{5}{4}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {X}Engineering Performance}{4}{}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{../references}
+\bibcite{scarff2018}{1}
+\bibcite{dal2018}{2}
+\bibcite{carcillo2018}{3}
+\bibcite{nguyen2022}{4}
+\bibcite{wu2021chacha}{5}
+\bibcite{arf2017}{6}
+\bibcite{lu2017dwm}{7}
+\bibcite{mozannar2020}{8}
+\bibcite{sawade2012}{9}
+\bibcite{kossen2021}{10}
+\bibcite{hara2024}{11}
+\bibcite{ht1952}{12}
+\bibcite{howard2021}{13}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces End-to-end latency percentiles on loopback. Each point summarises 160 transactions. The logarithmic scale shows how much the tail grows with concurrent requests.}}{5}{}\protected@file@percent }
+\newlabel{fig:runtime}{{6}{5}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Discussion and Limitations}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {XII}Conclusion}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{5}{}\protected@file@percent }
+\bibcite{waudby2020}{14}
+\bibcite{ulbdata}{15}
+\bibcite{ieeedata}{16}
+\gdef \@abspage@last{6}

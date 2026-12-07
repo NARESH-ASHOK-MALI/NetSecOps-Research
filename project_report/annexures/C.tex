@@ -1,0 +1,43 @@
+\chapter{Laboratory Assignments on Project Quality and Reliability Testing of Project Design}
+\label{ann:quality}
+\section{Functional dependencies and interaction}
+Freezing the two scorers separates fitting from repeatable review draws. Blocks can be evaluated independently once scores are fixed. The locked experiment used one CPU thread. This decomposition does not establish a distributed implementation.
+
+\begin{figure}[htbp]\centering\small
+\begin{tabular}{c}
+Training prefix $\longrightarrow$ frozen scorers $\longrightarrow$ ordered scores \\
+$\downarrow$ \\
+\texttt{Design} $+$ random seed $\longrightarrow$ selected IDs and probabilities \\
+$\downarrow$ \\
+Selected IDs $+$ deadline $\longrightarrow$ returned labels or pending indicators \\
+$\downarrow$ \\
+\texttt{estimate} $\longrightarrow$ bounds $\longrightarrow$ \texttt{decision}
+\end{tabular}
+\caption{Dependencies of a single review draw. Full labels enter a separate evaluator that checks the decision against the reference gain.}
+\end{figure}
+\noindent The UML state sequence for a reviewed case is
+\emph{selected} $\longrightarrow$ \emph{pending} $\longrightarrow$ \emph{available}. The last transition occurs when the simulated arrival time is at or before the deadline. A case still pending stays masked. In this isolated study a recommendation is a saved output. The integrated controller connects an eligible decision to the model transition in Chapter 7. The research functions use explicit arguments and one design class. No method overloading is required.
+
+\section{Generated test cases and observed outcomes}
+A deterministic eight-row fixture uses binary labels $(0,1,0,1,1,0,1,0)$ and two opposing score orders. Seeded samples vary reserve and capacity. A separate test enumerates all feasible population and sample success counts for population sizes one through nine. The following checks passed in a fresh run of \texttt{python3 -m unittest -v test\_review} from the study directory.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule Case & Input & Expected and observed output \\ \midrule
+C1 & Scores $(.2,.4,.4)$ & Stable order $(1,2,0)$. \\
+C2 & Identical scorers, all five policies & Estimate and both bounds zero. \\
+C3 & $K=1,4,8$, four reserves and four seeds & Each policy returns exactly $K$ distinct cases. \\
+C4 & Eight rows, $K=9$ & Design construction raises \texttt{ValueError}. \\
+C5 & Uniform reserve, $K=4$, reserve $0.5$ & Audit inclusion probability $2/6$. \\
+C6 & Pending labels at the deadline & No point estimate. Decision inconclusive on the fixture. \\
+C7 & Bounds $(.01,.12)$ and $(-.2,.01)$ & Inconclusive and retain, respectively. \\
+\bottomrule
+\end{tabularx}
+\caption{Selected black-box checks from the twelve passing study tests.}
+\end{table}
+
+The remaining assertions cover a census, sampling support, directional and score-weighted probabilities, and finite-population coverage. Replay validated all 21 cached score files and reconstructed one draw per policy (500 reviewed rows total). The resulting ledger matched the saved CSV byte for byte. This evidence supports deterministic replay and the tested invariants. The tests do not measure uptime, analyst agreement, concurrency or long-term failure rates.
+
+
+\paragraph*{Adaptive reliability.} The corruption fixture damaged a candidate between the final review and activation. Reassessment abstained and the next prediction retained the incumbent identifier. Twelve retries concurrent with promotion returned their original versions. Twenty unique requests during candidate training used the expected active model. These observations cover the tested local interleavings.
+\input{annexures/statistical-results}
