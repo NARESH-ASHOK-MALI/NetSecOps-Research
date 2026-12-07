@@ -1,0 +1,333 @@
+% ============================================================
+%  When Is Fraud Model Replacement Statistically Feasible?
+%  RECONSTRUCTED from the compiled PDF (original source lost).
+%  Engine: Tectonic / XeTeX   ->   tectonic main.tex
+%  The figure is redrawn with pgfplots from data read out of the PDF.
+% ============================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage{iftex}
+\ifXeTeX   % Tectonic / XeLaTeX: Times clone, loaded by FILE name (works with Tectonic's bundle)
+  \usepackage{fontspec}
+  \IfFontExistsTF{texgyretermes-regular.otf}{%
+    \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+      ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}{}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{url}
+\urlstyle{rm}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\title{When Is Fraud Model Replacement Statistically Feasible? Evidence Acquisition, Inference and Temporal Validity Under Fixed Review Budgets}
+
+\author{%
+\begin{tabular}{@{}c@{}c@{}c@{}}
+%
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Tejas Santosh Nalawade\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510720.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Naresh Mali\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510762.dit@dypvp.edu.in}
+\end{minipage}
+&
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Sahil Khamkar\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510268.dit@dypvp.edu.in}
+\end{minipage}
+%
+\end{tabular}
+\\[1.2em]
+%
+\begin{tabular}{@{}c@{\hspace{0.013\textwidth}}c@{}}
+%
+\begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \normalsize Hitesh Khare\\
+    \small Department of Computer Engineering\\
+    Dr. D. Y. Patil Institute of Technology\\
+    Pimpri, Pune, India\\
+    \texttt{23510739.dit@dypvp.edu.in}
+\end{minipage}
+%
+\end{tabular}
+}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fraud investigator can spend a review slot on the current alert queue or on evidence about its proposed replacement. We ask when this shared capacity can establish a gain exceeding one fraud per hundred alert slots. We compare fixed-budget audits on two chronological fraud benchmarks, with matched finite-population tests, separate acquisition comparisons and synthetic streams with delayed supervision. On the sole improving European card block, two fraudulent disagreements determined the gain. At a one-sided 2.5\% level and equal allocation, exact power was zero for a Horvitz--Thompson ordering and 1.755\% for a profile-likelihood ordering. On IEEE-CIS, eight comparisons across four periods gained 19.72 to 62.77 percentage points. All 800 repeated directional audits supported promotion. Increasing the yield of sampled frauds could still reduce decision power under a conservative bound. Sequential cumulative audits saved reviews under sustained simulated improvement, yet every fixed cumulative promotion in a terminal reversal preceded a negative next block. These results distinguish evidence about a completed queue from evidence sufficient to change future operations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fraud detection, model comparison, selective labels, finite-population inference, confidence sequences
+\end{IEEEkeywords}
+
+\section{Introduction}
+If two scoring models would flag the same transaction, investigating it can be valuable to a bank yet reveal nothing about which model found more frauds. Conversely, a transaction ranked highly only by a challenger can settle part of the comparison while displacing an incumbent alert. The problem is to use a fixed number of reviews for both purposes.
+
+NetSecOps is a workstation-based financial transaction scoring prototype with a separate offline evaluator for proposed model replacements. Its browser displays a saved shadow decision. That decision cannot switch the model served by the API. This separation lets us observe what a review policy would have recommended and compare it with the full historical outcome. It does not identify the effect of blocking a transaction.
+
+We study four questions. \textbf{RQ1} asks how the test, the size of the gain and the scarcity of fraudulent disagreements affect promotion power. \textbf{RQ2} asks whether lower estimation error or higher service yield leads to more valid promotions. \textbf{RQ3} asks when accumulating reviews can shorten time to a decision. \textbf{RQ4} asks how delay, drift and competing utility measures change the interpretation of that decision. Our contribution is a controlled empirical comparison. The underlying sampling estimators, concentration bounds and likelihood principles have established precedents.
+
+\section{Prior work}
+Industrial fraud studies distinguish investigator feedback from delayed fraud reports \cite{pozzolo}. Reserving part of a daily quota for exploration can affect the next training set \cite{carcillo}. Here both rankings remain fixed and investigation serves a paired evaluation. The unit is a transaction because card identities and actual investigator arrival times are unavailable on ULB. Using future information can materially change retrospective fraud detection \cite{nguyen}. We therefore separate the deadline for a decision from eventual access to evaluation truth.
+
+Active risk estimation \cite{sawade10} and paired active comparison \cite{sawade12} use sampling probabilities to estimate risks from selected cases. Kossen et al.\ correct for successive acquisition without replacement \cite{kossen21} and investigate fitted surrogates \cite{kossen22}. Hara et al.\ target the variance of a paired difference \cite{hara}. Stratified precision and recall estimation likewise depends on the evaluation target \cite{shang}. None of these objectives alone specifies the chance that a confidence limit will clear a practically useful margin. We adapt two acquisition proposals and measure both service and inference.
+
+Time-uniform inference supports decisions at data-dependent stopping times \cite{waudby}, \cite{howard}. In our study the pool changes as new blocks arrive. A guarantee for a fixed population or a cumulative weighted gain does not transfer to the next block. Cost-sensitive fraud detection also distinguishes transaction-specific amounts from counts \cite{hoppner}. We evaluate both quantities while keeping the count margin fixed.
+
+\section{Target, evidence and action}
+For a block of $N$ transactions let $I,C$ be the incumbent and challenger top-$K$ sets, $K=\max(1,\lfloor .01N\rfloor)$. Ties preserve input order. For label $y_i\in\{0,1\}$ write $d_i=\mathbf{1}_{i\in C}-\mathbf{1}_{i\in I}$. The target and practical null are
+\begin{equation}
+\Delta = K^{-1}\sum_i d_i y_i,\qquad H_0:\Delta\le .01.
+\end{equation}
+The full-label difference in precision at capacity is observable to the evaluator after sampling. At a one-sided test, rejection supports promotion. A two-sided interval $[L,U]$ additionally distinguishes retention ($U\le .01$) and abstention ($L\le .01<U$). All recommendations are shadow actions.
+
+The historical five-policy comparison holds the queue size fixed. Incumbent-only spends all $K$ slots on service. Other policies serve the incumbent's first $K-q$ alerts, with $q=\lfloor .2K+.5\rfloor$. The reserve samples (i) remaining transactions uniformly, (ii) remaining disagreements as one pool, (iii) both disagreement signs separately or (iv) using a score-informed with-replacement proposal adapted from Sawade. Uniform, pooled and directional audits sample without replacement. The directional design balances signs until a stratum fills. Duplicate draws incur one review. Incumbent-ranked fillers exhaust capacity. Fillers affect yield and deterministic bounds and receive no expansion weight.
+
+For prefix $F$, probability sample $S$ and known marginal inclusions $\pi_i$, the mature estimate is
+\begin{equation}
+\widehat{\Delta}=K^{-1}\Bigl(\sum_F d_i y_i+\sum_S d_i y_i/\pi_i\Bigr).
+\end{equation}
+We withhold a point estimate when required support or labels are missing. The original simple random designs invert hypergeometric tails. The Sawade adaptation uses a Hansen--Hurwitz bound on independent draws. Native comparisons therefore vary acquisition and inference together. Matched experiments separate these changes (Appendix).
+
+\section{Experimental design}
+\subsubsection{Historical units.}
+ULB \cite{ulb} contains 284,807 transactions and 492 frauds over two days. The experiment scores Amount and 28 anonymous components. Elapsed time determines training before second 69,120, development before 103,680 and four subsequent 17,280-second evaluation periods. The standardized logistic incumbent and 40-tree forest challenger (maximum depth eight, minimum leaf size four) are frozen before evaluation. Primary evaluation includes 129,878 transactions and 143 frauds. A companion simulation uses five independent seeds, 100,000 transactions per seed and a 4/2/4 train/development/evaluation split in ten equal blocks. Stationary, reduced-prevalence and shifted versions share conditions across policies. The simulation data generator and fixed seeds are retained.
+
+\subsubsection{Second benchmark.}
+IEEE-CIS \cite{ieeecis} supplies 590,540 labelled training transactions. The compact model uses amount, two distance fields and C1--C14. Sort by elapsed time and transaction ID. The first and second fifths of elapsed time train the old and recent logistic fits respectively. The forest uses both fifths. Each fit uses training-only median imputation and logistic fits also use training-only scaling. Sigmoid calibration uses only the next fifth. The remaining four tenths form four evaluation periods. Training, development and evaluation contain 263,903, 116,912 and 209,725 transactions. No identity join or competition test file enters evaluation. The forest contrast changes both history and model family.
+
+\subsubsection{Experiments by question.}
+RQ1 uses primary historical draws and a hindsight ULB allocation frontier, followed by exact tests on matched samples and synthetic fixtures. RQ2 crosses acquisition with logical or sampling-based bounds and successive estimators. RQ3 uses eight designed temporal scenarios with 1,000 independent trajectories apiece. RQ4 uses those same paths for future-block checks, a separate four-family refresh experiment and gross flagged amount. The primary
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=3.55cm, scale only axis,
+  xmin=6, xmax=34, ymin=0, ymax=3,
+  xtick={6,10,15,20,25,30,34}, ytick={0,1,2,3},
+  tick label style={font=\fontsize{7}{8}\selectfont},
+  label style={font=\fontsize{7}{8}\selectfont},
+  title style={font=\fontsize{7}{8}\selectfont, anchor=south west, at={(axis description cs:0.03,1.03)}},
+  title={Exact promotion probability (\%)},
+  xlabel={Challenger-only reviews (of 34)},
+  axis line style={draw=none}, tick style={draw=none},
+  ymajorgrids, grid style={draw=black!17, line width=0.4pt},
+  clip=false]
+\addplot[black, dashed, line width=0.8pt] coordinates {(6,0.1956)(7,0.2729)(8,0.3631)(9,0.4663)(10,0)(34,0)};
+\addplot[black!50, dotted, line width=0.8pt] coordinates {(6,0)(34,0)};
+\addplot[blue!65!black, line width=0.8pt] coordinates {(6,0.1956)(7,0.2729)(8,0.3631)(9,0.4663)(10,0.5823)(11,0.7112)(12,0.853)(13,1.0077)(14,1.1752)(15,1.3557)(16,1.5491)(17,1.7553)(18,1.9744)(19,2.2065)(20,2.4514)(21,2.7092)(22,0)(34,0)};
+\node[anchor=west, blue!65!black, font=\fontsize{7}{8}\selectfont] at (axis cs:23.4,2.55) {Profile LR};
+\node[anchor=west, font=\fontsize{7}{8}\selectfont] at (axis cs:10.5,0.62) {Projection};
+\node[anchor=west, black!55, font=\fontsize{7}{8}\selectfont] at (axis cs:27.7,0.30) {HT};
+\end{axis}
+\end{tikzpicture}
+\caption{Power on the improving ULB block over the complete 34-review allocation frontier. The nominal one-sided budget is 2.5\% for all three rules.}
+\label{fig:power}
+\end{figure}
+
+IEEE comparison uses 100 audits per pair and period. Its paired exact tests and 40-draw acquisition analysis were added after seeing primary results. Local protocol hashes preserve specifications. They have no external timestamp.
+
+\section{RQ1. When is a gain detectable?}
+\subsubsection{Original five-policy study.}
+On stationary simulation the directional procedure recognised 177 of 1,900 above-margin draws (9.32\%), pooled disagreement 3.8\% and uniform reserve zero. The five-seed paired difference between directional and uniform power averaged 9.13 points (descriptive 95\% $t$ interval 3.56--14.70). On ULB each policy abstained on all 400 primary draws. Incumbent-only, uniform, pooled, directional and Sawade designs retained respectively 100.0, 96.7, 97.8, 97.8 and 97.8\% of incumbent fraud yield. Uniform and directional mean interval widths were 82.1 and 10.7 points. A narrower interval still straddled the decision threshold.
+
+\subsubsection{Scarce evidence.}
+Full-label ULB gains were $+2,-3,0,0$ frauds in 171, 389, 407 and 329 slots. The periods contained 2, 3, 6 and 0 fraudulent disagreements. On the only above-margin block, the residual challenger and incumbent strata had 125 and 28 rows containing two and zero frauds. The historical projected interval could never promote with 17/17 reviews. Enumerating all 29 feasible splits gave maximum power $18/3875$ (0.465\%) at 9/25. Hindsight maxima with 10\% and 40\% reserves were 0.271\% and 1.174\%. Those changes also alter the prefix. On a different, zero-gain block the primary maximum was a false promotion probability of 0.0249\%.
+
+\subsubsection{Matched inference.}
+For two observed challenger frauds and no incumbent fraud, exact supremum-null HT $p$-values are 0.166833 and 0.103337 at 17/17 and 9/25. Profile likelihood gives 0.008096 and 0.000498 on the same observations. Finding both frauds is itself unlikely. At 17/17, profile likelihood has 1.755\% power and the HT and projected rules have zero. At 9/25, profile and projection both reach 0.465\%, HT zero. The maximum profile power at the matched budget is 2.71\% (Fig.~\ref{fig:power}). Raising the budget to 5\% yields 9.41\%, a different comparison. At 17/17 the actual maximum null rejection frequencies are 0.606\%, 1.794\% and 2.017\% for projection, HT and profile respectively. Even at the same nominal threshold, discrete tests can spend different amounts of error.
+
+\begin{table}[t]
+\caption{IEEE-CIS gains in frauds per hundred review slots. Both challengers share the older logistic incumbent. The fraud count includes all labelled positives in the period.}
+\label{tab:gains}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Period & $K$ & Frauds & LR gain & RF gain \\
+\midrule
+1 & 573 & 2,353 & 19.72 & 34.21 \\
+2 & 477 & 1,737 & 27.88 & 42.98 \\
+3 & 541 & 1,657 & 28.10 & 42.88 \\
+4 & 505 & 1,905 & 48.91 & 62.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Exploratory IEEE-CIS recent vs older logistic comparison. Each row uses 160 audits. RMSE and mean width are percentage points. Coverage and eligible promotion are percentages. Yield is frauds per 100 reviews.}
+\label{tab:acq}
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Design & RMSE & Width & Cover & Power & Yield \\
+\midrule
+Directional & 3.54 & 19.86 & 99.38 & 100.00 & 40.02 \\
+Pooled & 3.97 & 17.93 & 100.00 & 100.00 & 42.75 \\
+Sawade & 4.25 & 42.95 & 100.00 & 75.62 & 41.76 \\
+Uniform & 3.59 & 36.69 & 100.00 & 98.75 & 42.64 \\
+Hara & 3.62 & 61.07 & 100.00 & 0.00 & 43.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In a separate synthetic fixture with 20 and eight residual positives, deterministic 5\% profile, HT and one-sided projection powers were 18.53\%, 1.12\% and 0.62\%. Matching the historical projection's attained size by randomization gave profile power 4.39\%, original projection 0.147\% and HT 0.018\%. The ordering can materially change power without supplying a uniformly best test.
+
+\subsubsection{Large historical improvements.}
+All eight IEEE-CIS contrasts exceeded the margin (Table~\ref{tab:gains}). Both challengers promoted on 400/400 directional draws, with mean interval widths of 19.86 and 18.42 points for recent LR and forest respectively. Empirical coverage was 99.25\% and 98.75\%, and total yield relative to incumbent-only was 109.68\% and 114.74\%. Matched HT and profile tests rejected on all 800 primary audits at 2.5\%. There are four chronological periods, with eight overlapping model-pair/period comparisons. Replicate audits quantify sampling variability inside those periods. They supply neither 800 independent deployments nor evidence of reliable discrimination between near-equivalent challengers.
+
+\section{RQ2. What does a better sample improve?}
+Keeping the observations fixed in an exact test isolates inference. To isolate acquisition, we also compare uniform disagreement draws with a Hara-inspired risk mixture under the same LURE estimator and concentration construction. On the ULB factorial, risk weighting reduced estimation RMSE from 0.94 to 0.73 points. Both returned zero promotions. A common logical interval, based only on the remaining possible labels, likewise produced zero primary promotions there.
+
+On IEEE-CIS (Table~\ref{tab:acq}), the first three rows use their native intervals. The last two use LURE with the same martingale bound construction. Sampling proportional to risk raised review yield, yet its exploration floor increased the worst-case range used to bound estimation error. The confidence interval often collapsed back to the wide logical range. Uniform disagreement sampling promoted on 158 of 160 audits. Risk-weighted acquisition promoted on none. A more refined valid uncertainty calculation might change that ordering. These results concern the implemented adaptations and do not rank the original algorithms of Hara or Sawade. Identity and deliberately reversed model controls produced no directional promotions on this secondary panel. Reversing a known winning pair supplies a stress check with dependent evidence.
+
+\section{RQ3. When does accumulation save reviews?}
+\begin{table}[t]
+\caption{Delayed cumulative decisions per 1,000 synthetic paths. Block is median promotion look among promotions. Slots is mean review consumption including abstentions. Neg.\ counts promotions followed by a negative next block.}
+\label{tab:delayed}
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+Scenario & Look & Prom. & Block & Slots & Neg. \\
+\midrule
+Boundary & fixed   & 0    & --- & 6,000.0 & 0 \\
+         & anytime & 0    & --- & 6,000.0 & 0 \\
+Small    & fixed   & 0    & --- & 6,000.0 & 0 \\
+         & anytime & 0    & --- & 6,000.0 & 0 \\
+Sustained & fixed  & 1000 & 24  & 6,000.0 & 0 \\
+         & anytime & 1000 & 5   & 1,262.2 & 0 \\
+Onset    & fixed   & 995  & 24  & 6,000.0 & 0 \\
+         & anytime & 797  & 23  & 5,611.4 & 0 \\
+Reversal & fixed   & 105  & 24  & 6,000.0 & 105 \\
+         & anytime & 1000 & 5   & 1,263.8 & 0 \\
+Terminal & fixed   & 1000 & 24  & 6,000.0 & 1000 \\
+         & anytime & 1000 & 5   & 1,261.6 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A synthetic trajectory contains 24 decision periods and one subsequent period. Capacity cycles through 200, 300, 100 and 400 slots. Independent stratified draws preserve service while auditing disagreements. Positive outcomes have longer reporting lags than negatives. Each decision uses only arrivals observed by its block end. A fixed rule inspects the three prespecified targets once. An anytime rule spends a summable error budget across looks. The targets are the current period, the cumulative queue and the most recent four periods, each weighted by capacity. Bounds and assumptions appear in the Appendix.
+
+At a sustained 14-point gain the median fell from block 24 to block five and mean consumption from 6,000 to 1,262.2 reviews (Table~\ref{tab:delayed}). A delayed single-block target had zero fixed-horizon power, the recent window 34\%, and the cumulative target 100\%. At a sustained two points both cumulative methods abstained throughout. Neither method family falsely promoted at the one-point boundary. For zero events in 1,000 independent trajectories the two-sided exact 95\% Monte Carlo upper limit is 0.368\%. That frequency is a check on implementation. The conditional design argument supplies the error guarantee. An exploratory Gaussian mixture also produced median block five under sustained improvement and zero boundary promotions.
+
+Accumulating real ULB blocks changes the question. Summing signed counts gives $2-3+0+0=-1$ over $171+389+407+329=1296$ slots, or $-0.077$ percentage points. Even a census of this cumulative queue would favour the incumbent by one fraud. It cannot resolve the first block's positive gain by treating subsequent observations as extra samples of that block.
+
+\section{RQ4. What does a correct historical decision mean?}
+\subsubsection{Timing and delayed supervision.}
+With a seven-block reporting lag, the historical one-block deadline left every selected label pending. In the synthetic reversal, all 105 fixed cumulative promotions preceded a negative next block. In the terminal control the same occurred on all 1,000 paths. The anytime policy often stopped earlier while the regime still favoured the challenger. Its immediate next-block result does not imply protection if a deployed model remains active thereafter. In the original mechanism-shift simulation the pooled 11.2\% power came entirely from before the change. The ten post-change pools averaged $-6.1$ points and none exceeded the margin. Conditional power there is undefined.
+
+\subsubsection{Refresh and calibration.}
+A separate panel uses 20 independent environments per regime. Each has older and recent training and development sets and a common future test set. Eighty environments yield 640 fitted model evaluations across logistic regression, random forest, XGBoost and LightGBM. Recent minus older logistic precision gained 42.08 points under an imposed coefficient reversal (paired descriptive 95\% $t$ interval 38.45--45.71, bounded Hoeffding interval $-18.65$ to 100). Means under stationarity, benign shift and rare/heavy-tail conditions were $-0.75$, $-0.83$, 0.00 points. The reversal was designed to impair older rankings. Tail weight and rarity change together in the last regime.
+
+Under reversal, average precision for recent logistic, forest, XGBoost and LightGBM was 0.248, 0.209, 0.211 and 0.189. For LightGBM, sigmoid calibration fitted on separate development data reduced mean binned expected calibration error from 0.0082 to 0.0041 and Brier score from 0.02200 to 0.02173. Logistic calibration error rose from 0.0034 to 0.0041. A change in probability calibration alone need not alter top-$K$ membership.
+
+\subsubsection{Operational utility.}
+Weighting $d_i y_i$ by transaction amount gives gross flagged fraud amount per slot. The recent logistic fit found more frauds in all four IEEE periods but less gross flagged amount in periods one and two ($-15.12$ and $-4.29$ dataset units per slot). An amount target clipped at 100 units permits bounded inference while changing the estimand. In the synthetic rare/heavy-tail old/recent logistic comparison, its mean 95\% interval width was 27.02 units per slot with 100\% empirical coverage. Neither amount measure is recovered money or prevented loss.
+
+\section{Limitations and implications}
+Two historical benchmarks contribute only four evaluation periods each. Their transactions, training regimes and effect sizes differ. Complete benchmark labels permit replay but do not record genuine investigator arrivals, review costs or the consequences of a declined payment. IEEE anonymisation leaves the construction and contemporaneous availability of its C features unverified. All primary IEEE contrasts improved substantially. Real near-margin and independently harmful candidates are scarce. The proposed BAF synthetic benchmark was unavailable and contributes no result.
+
+The exact allocation oracle uses complete labels retrospectively. The paired exact IEEE analysis and the secondary controls are exploratory. Prespecified local hashes support reproducibility, not externally timestamped preregistration. Synthetic temporal changes isolate mechanisms but establish no guarantee under arbitrary future shifts. Changing the candidate, review capacities, stopping scheme, label-error model or utility after seeing results requires additional validation and error control.
+
+For a shadow evaluation, record the prefix, remaining disagreement counts, inclusion design, label deadline and target window alongside the decision. Report how many independent periods contribute eligible improvements, how many actions remain unresolved and which operational quantity is being optimised. Before considering live use, collect independent near-margin and harmful comparisons, actual investigator delays and a prespecified monetary objective.
+
+\section{Conclusion}
+Fraud model replacement was easy to recognise when two rankings differed by dozens of frauds per hundred slots. With two informative positives, a better ordering of exact outcomes recovered little absolute power. Higher service yield could coexist with a less decisive interval. Sequential accumulation saved reviews when improvement persisted, while a correctly measured cumulative gain could precede an immediate reversal. A responsible use of this evidence is to support a bounded shadow comparison and to make abstention an explicit outcome.
+
+\section*{Reproducibility and Disclosure}
+The local reviewer package contains the locked protocols, aggregate tables, exact masses, synthetic paths, seeds and a numerical verifier. The companion reproduction guide gives commands and data hashes. Raw competition tables and individual real transaction scores are excluded. No transaction was blocked, candidate deployed or paper submitted. AI assistance supported analysis, verification, drafting and typesetting. The group must confirm authorship, affiliations, funding, conflicts and the target venue's disclosure before submission.
+
+\appendices
+\section{Mathematical and statistical details}
+\subsection{What the fixed prefix identifies}
+Condition on fixed score rankings, a preselected budget and an immutable binary outcome for each transaction. Common alerts cancel. Write $c=\sum_{i\in F}d_i y_i$ for the mature signed prefix total. The unreviewed challenger-only and incumbent-only strata have sizes $A,B$ and unknown fraud counts $a,b$. Then $K\Delta=c+a-b$. Independent simple random samples of $u,v$ rows without replacement have inclusions $u/A$, $v/B$, respectively. Prefix inclusion is one. If an outcome with nonzero coefficient has zero inclusion, a design-unbiased estimate of the whole contrast need not exist. After any reviews, write $s$ for the observed signed fraud sum and $U_+,U_-$ for unresolved disagreements. The logical gain bounds are $[(s-U_-)/K,(s+U_+)/K]$. Assigning the missing binary labels to their adverse or favourable endpoints attains these limits. Pending labels remain unresolved.
+
+\subsection{Exact rejection regions and finite power}
+For feasible integer counts define
+\begin{align}
+h(x;A,a,u)&=\binom{a}{x}\binom{A-a}{u-x}\Big/\binom{A}{u},\\
+P_{a,b}(x,z)&=h(x;A,a,u)h(z;B,b,v).
+\end{align}
+An infeasible observation has mass zero. Let $\mathcal{N}=\{(a,b):0\le a\le A,0\le b\le B,a-b\le\lfloor .01K\rfloor-c\}$. For positive sample sizes, the HT ordering is $T=Ax/u-Bz/v$. The common prefix and normalization do not affect ranking. A profile-likelihood ordering is
+\begin{equation*}
+T(x,z)=-\frac{\max_{(a,b)\in\mathcal{N}}P_{a,b}(x,z)}{\max_{0\le a\le A,\,0\le b\le B}P_{a,b}(x,z)}.
+\end{equation*}
+A higher value gives stronger evidence for promotion. Both are calibrated by
+\begin{equation}
+p(o)=\max_{(a,b)\in\mathcal{N}}\ \sum_{o':T(o')\ge T(o)}P_{a,b}(o').
+\end{equation}
+For any null pair, this supremum is at least the inclusive tail probability at that pair. Rejecting at $p\le\alpha$ therefore has probability at most $\alpha$ for that pair, also in the presence of ties. The implementation uses rational comparisons and includes every feasible nuisance count in the likelihood calculation. For a rejection region increasing in $x$ and decreasing in $z$, stochastic ordering makes the smallest feasible $b$ least favourable for each fixed $a$. The code checks the ordering on the outcome grid before using this shortcut. A nonmonotone ordering falls back to the full null.
+
+Write $R(o)$ for the rejection indicator. Exact power at a specified alternative is $\sum_o P_{a,b}(o)R(o)$, and attained size is its maximum over the null. To compare at equal attained size a randomized diagnostic adds a common rejection probability at the next tied level. For each null pair with positive mass there, divide remaining size by that mass and take the minimum, capped at one. Sample-independent specification is essential. Selecting a favourable ordering after seeing the observations would invalidate its nominal interpretation.
+
+The original projected rule inverts separate hypergeometric tails with probability $1/80$ per tail for the two strata. A false lower-bound promotion can arise from either of two one-sided errors, giving budget $1/40$. At each allocation we enumerate the two counts and add the probability of every outcome for which the projected lower bound exceeds the margin. The hindsight frontier maximises that conditional probability over all feasible integer splits of the reserve. Its use of alternative counts makes it a diagnostic. On ULB the favourable 9/25 event has probability $\binom{9}{2}\big/\binom{125}{2}$; it requires finding both challenger-only frauds.
+
+\subsection{Acquisition probabilities and estimators}
+The HT estimator \cite{horvitz} uses marginal inclusion probabilities. For $q$ independent reserve draws of mass $w_i$ that probability is $1-(1-w_i)^q$. The with-replacement interval uses the original draw multiplicities. For successive sampling without replacement the known probability is instead conditional on the previous draws. In the residual disagreement pool of size $N_D$, review $M=\min(q,N_D)$ rows. At step $j$ uniform sampling gives $p_j(i)=1/|U_j|$ on the remaining rows $U_j$. The Hara adaptation gives
+\begin{equation*}
+p_j(i)=.2/|U_j|+.8\,w_i\Big/\sum_{k\in U_j}w_k,
+\end{equation*}
+where $w_i$ is the mean predicted fraud probability floored at $10^{-12}$. The floor on uniform exploration supplies support. The remaining probability uses a frozen proxy for absolute signed loss; the study does not fit an online surrogate.
+
+Let $f_i=d_i y_i$ and let $i_j$ be the selected row. The corrected total $Z_j=\sum_{k<j}f_{i_k}+f_{i_j}/p_j(i_j)$ has conditional expectation $\sum_i f_i$ because summing over the next draw recovers the remaining total. PURE averages these totals equally. LURE uses weights
+\begin{equation*}
+v_j=\frac{N_D(N_D-M)}{M(N_D-j)(N_D-j+1)},\qquad j=1,\ldots,M.
+\end{equation*}
+For $0<M<N_D$ they telescope to one. At census use the known total directly. Add $c$ and divide by $K$. With exploration fraction $\epsilon$, the conditional range width of $Z_j$ is bounded by $R_j=2(N_D-j+1)/\epsilon$. The two-sided 95\% error radius on the residual total is $\sqrt{\log(40)\sum_j(v_jR_j)^2/2}$. This follows by iterating the conditional bounded-increment mgf inequality. Intersect with the logical interval and revert to the logical interval on empty intersection. With $\epsilon=.2$ the valid worst-case penalty can exceed the observed variation substantially. Service yield counts every distinct review, including fixed-prefix and filler reviews.
+
+\subsection{Time, filtration and pending outcomes}
+Condition on an exogenous finite path of populations and deterministic capacities $K_b$. Audit randomizations are independent within the two strata and across blocks. Every block serves $.6K_b$ common alerts and $.2K_b$ incumbent-only prefix alerts. From remaining minus and plus strata of $.2K_b$ and $.4K_b$ sample $.1K_b$ each. Write $F_b$ for prefix frauds, $X_b,Z_b$ for plus and minus audit frauds, and $G_b$ for the true signed total. The mature estimate is $H_b=4X_b-2Z_b-F_b$. The audit-error filtration reveals selected indices and their latent complete outcomes at each block end, with population path fixed. Writing $\mathcal{F}_{b-1}$ for that past, $E[H_b-G_b\mid\mathcal{F}_{b-1}]=0$. Operational stopping sees only the selected indices and labels arrived by the look. Assuming immutable labels, the latent complete total is always among their possible binary completions.
+
+For prespecified blocks $J$, define $D=\sum_{b\in J}K_b$ and target $\sum_{b\in J}G_b/D$. The convex comparison for sampling without replacement \cite{hoeffding} gives the usual with-replacement binary mgf bound for each stratum mean. Independence and weights $M_s/D$ for stratum sizes $M_s$ and sample sizes $n_s$ give a two-sided radius
+\begin{equation*}
+r=\sqrt{\frac{\log(2/\delta)}{2D^2}\sum_{s\in J^*}M_s^2/n_s},
+\end{equation*}
+where $J^*$ contains the two random strata of every block in $J$. Add and subtract $r$ from the upper and lower feasible completed HT estimates, respectively, and clip to $[-.4,.4]$. This contains the mature-label interval after clipping, path by path. No assumption of equal response speed by class is required. Simulated reporting lags of zero, one and two blocks have probabilities $(.55,.30,.15)$ for positives and $(.85,.10,.05)$ for negatives.
+
+For the fixed look at 24, use $\delta=.05/3$ for each of three targets. At block-end look $t$, the anytime rule uses $.05/[3t(t+1)]$ per target. Summing over looks and targets gives .05. Simultaneous coverage therefore survives stopping on any observed decisive boundary. These results apply separately to the fixed and spending families. They do not cover new data-dependent targets, adaptive capacities, unlimited candidate selection or interventions that change future populations.
+
+For the exploratory normal mixture let $S_t=\sum_{b\le t}(H_b-G_b)$, $V_t=\sum_{b\le t}K_b/2$ and $\rho=\sum_{b=1}^{4}K_b/2$. The same mgf bound makes $\exp(\lambda S_t-\lambda^2V_t/2)$ a nonnegative supermartingale in the latent audit filtration. Integrating over $\lambda\sim N(0,1/\rho)$ gives
+\begin{equation*}
+E_t=\sqrt{\rho/(V_t+\rho)}\,\exp\{S_t^2/[2(V_t+\rho)]\}.
+\end{equation*}
+Ville's inequality bounds the probability of ever exceeding $1/\alpha$ by $\alpha$. Inversion at $\alpha=.05/3$ gives a two-sided cumulative-total radius of $\sqrt{(V_t+\rho)[\log(1+V_t/\rho)-2\log\alpha]}$. Divide by cumulative capacity and widen over pending completions as above. This is an experimental application conditional on this design. It measures accumulated historical performance under optional stopping. It does not supply an e-value for the next-period gain.
+
+\begin{thebibliography}{16}
+\bibitem{pozzolo} A. D. Pozzolo, G. Boracchi, O. Caelen, C. Alippi, and G. Bontempi, ``Credit Card Fraud Detection: A Realistic Modeling and a Novel Learning Strategy,'' \emph{IEEE Transactions on Neural Networks and Learning Systems}, 2018. [Online]. Available: \url{https://dalpozz.github.io/static/pdf/TNNLS_2017.pdf}
+\bibitem{carcillo} F. Carcillo, Y.-A. L. Borgne, O. Caelen, and G. Bontempi, ``Streaming Active Learning Strategies for Real-Life Credit Card Fraud Detection: Assessment and Visualization,'' \emph{International Journal of Data Science and Analytics}, 2018. [Online]. Available: \url{https://arxiv.org/pdf/1804.07481}
+\bibitem{nguyen} V. B. Nguyen, K. G. Dastidar, M. Granitzer, and W. Siblini, ``The Importance of Future Information in Credit Card Fraud Detection,'' in \emph{AISTATS}, 2022. [Online]. Available: \url{https://proceedings.mlr.press/v151/bach-nguyen22a.html}
+\bibitem{sawade10} C. Sawade, N. Landwehr, S. Bickel, and T. Scheffer, ``Active Risk Estimation,'' in \emph{ICML}, 2010. [Online]. Available: \url{https://icml.cc/Conferences/2010/papers/285.pdf}
+\bibitem{sawade12} C. Sawade, N. Landwehr, and T. Scheffer, ``Active Comparison of Prediction Models,'' in \emph{NeurIPS}, 2012. [Online]. Available: \url{https://proceedings.neurips.cc/paper/2012/hash/92fb0c6d1758261f10d052e6e2c1123c-Abstract.html}
+\bibitem{kossen21} J. Kossen, S. Farquhar, Y. Gal, and T. Rainforth, ``Active Testing: Sample-Efficient Model Evaluation,'' in \emph{ICML}, 2021. [Online]. Available: \url{https://proceedings.mlr.press/v139/kossen21a.html}
+\bibitem{kossen22} ------, ``Active Surrogate Estimators: An Active Learning Approach to Label-Efficient Model Evaluation,'' in \emph{NeurIPS}, 2022. [Online]. Available: \url{https://openreview.net/forum?id=qA81F7XSQf}
+\bibitem{hara} S. Hara, M. Matsuura, J. Honda, and S. Ito, ``Active Model Selection: A Variance Minimization Approach,'' \emph{Machine Learning}, 2024. [Online]. Available: \url{https://link.springer.com/article/10.1007/s10994-024-06603-1}
+\bibitem{shang} H. Shang, J.-M. Langlois, K. Tsioutsiouliklis, and C. Kang, ``Precision/Recall on Imbalanced Test Data,'' in \emph{AISTATS}, 2023. [Online]. Available: \url{https://proceedings.mlr.press/v206/shang23a.html}
+\bibitem{waudby} I. Waudby-Smith and A. Ramdas, ``Confidence sequences for sampling without replacement,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+\bibitem{howard} S. R. Howard, A. Ramdas, J. McAuliffe, and J. Sekhon, ``Time-uniform, nonparametric, nonasymptotic confidence sequences,'' \emph{Annals of Statistics}, vol. 49, pp. 1055--1080, 2021.
+\bibitem{hoppner} S. H\"oppner, B. Baesens, W. Verbeke, and T. Verdonck, ``Instance-Dependent Cost-Sensitive Learning for Detecting Transfer Fraud,'' \emph{European Journal of Operational Research}, 2022. [Online]. Available: \url{https://arxiv.org/abs/2005.02488}
+\bibitem{ulb} Machine Learning Group, Universit\'e libre de Bruxelles and Worldline, ``Credit card fraud detection,'' Kaggle dataset, \url{https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud}.
+\bibitem{ieeecis} IEEE Computational Intelligence Society and Vesta Corporation, ``IEEE-CIS Fraud Detection,'' Kaggle competition, labelled transaction table, 2019, \url{https://www.kaggle.com/c/ieee-fraud-detection/data}.
+\bibitem{horvitz} D. G. Horvitz and D. J. Thompson, ``A generalization of sampling without replacement from a finite universe,'' \emph{Journal of the American Statistical Association}, vol. 47, pp. 663--685, 1952.
+\bibitem{hoeffding} W. Hoeffding, ``Probability inequalities for sums of bounded random variables,'' \emph{Journal of the American Statistical Association}, vol. 58, pp. 13--30, 1963.
+\end{thebibliography}
+
+\end{document}
