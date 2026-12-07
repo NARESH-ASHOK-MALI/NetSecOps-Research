@@ -4,67 +4,16 @@
 \usetikzlibrary{positioning,arrows.meta}
 \pgfplotsset{compat=1.17}
 \title{NetSecOps: Adaptive Model Switching for Streaming Fraud Detection under Selective Human Feedback}
-
-\author{%
-\begin{tabular}{@{}c@{}c@{}c@{}}
-%
-\begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \normalsize Tejas Santosh Nalawade\\
-    \small Department of Computer Engineering\\
-    Dr. D. Y. Patil Institute of Technology\\
-    Pimpri, Pune, India\\
-    \texttt{23510720.dit@dypvp.edu.in}
-\end{minipage}
-&
-\begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \normalsize Naresh Mali\\
-    \small Department of Computer Engineering\\
-    Dr. D. Y. Patil Institute of Technology\\
-    Pimpri, Pune, India\\
-    \texttt{23510762.dit@dypvp.edu.in}
-\end{minipage}
-&
-\begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \normalsize Sahil Khamkar\\
-    \small Department of Computer Engineering\\
-    Dr. D. Y. Patil Institute of Technology\\
-    Pimpri, Pune, India\\
-    \texttt{23510268.dit@dypvp.edu.in}
-\end{minipage}
-%
-\end{tabular}
-\\[1.2em]
-%
-\begin{tabular}{@{}c@{\hspace{0.013\textwidth}}c@{}}
-%
-\begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \normalsize Hitesh Khare\\
-    \small Department of Computer Engineering\\
-    Dr. D. Y. Patil Institute of Technology\\
-    Pimpri, Pune, India\\
-    \texttt{23510739.dit@dypvp.edu.in}
-\end{minipage}
-&
-\begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \normalsize Payal Wankhade\\
-    \small Department of Computer Engineering\\
-    Dr. D. Y. Patil Institute of Technology\\
-    Pimpri, Pune, India\\
-    \texttt{payal.wankhade@dypvp.edu.in}\\
-    Assistant Professor
-\end{minipage}
-%
-\end{tabular}
-}
-
+\author{\IEEEauthorblockN{Tejas Santosh Nalawade, Naresh Mali, Sahil Khamkar,\\
+Hitesh Khare, Payal Wankhade}
+\IEEEauthorblockA{Department of Computer Engineering, Dr. D. Y. Patil Institute of Technology\\
+Pimpri, Pune, India\\
+\texttt{23510720.dit@dypvp.edu.in, 23510762.dit@dypvp.edu.in}\\
+\texttt{23510268.dit@dypvp.edu.in, 23510739.dit@dypvp.edu.in}\\
+\texttt{payal.wankhade@dypvp.edu.in} (Assistant Professor)}}
 \begin{document}\maketitle
 \begin{abstract}
-Replacing a fraud model requires evidence about cases the current model may never flag. NetSecOps scores each payment with an active model and a compatible alternative, spends part of a fixed investigation budget on their disagreements, and can use verified outcomes to change the model serving subsequent transactions. We evaluate the system using two historical streams, controlled changes in the fraud mechanism and a local service with persistent feedback and rollback. Across 100 audit trajectories per historical policy and reserve, switching matched the development-selected static models. Starting with an older logistic model instead made switching appear beneficial on IEEE-CIS. In simulation, requiring a confidence bound prevented unnecessary replacements when the rankings had similar utility. It also delayed beneficial replacements after sustained change. These results identify an engineering tradeoff between spending reviews to justify a change and capturing fraud while waiting for that evidence.
+Replacing a fraud model requires evidence about transactions that the incumbent may never flag. NetSecOps allocates part of a fixed investigation budget to disagreements between active and challenger rankings, uses verified outcomes to estimate the difference in fraud capture, and gates model replacement on statistical evidence. We evaluate this lifecycle using chronological replays of two historical datasets, controlled simulations of changing fraud mechanisms, and a local service demonstration. Across 100 audit trajectories per historical policy and reserve, switching did not improve capture over development-selected static models. Starting from an older logistic model on IEEE-CIS, switching captured 1,296 frauds versus 764 without switching, but the development-selected forest captured 1,714. In balanced simulations the confidence gate eliminated applied switches (3.46 per history for greedy switching); under sustained abrupt change it captured 13.71 fewer frauds on average than greedy switching. These findings quantify the trade-off between avoiding unnecessary replacement and delaying beneficial adaptation under selective feedback.
 \end{abstract}
 \begin{IEEEkeywords}fraud detection, model management, selective feedback, finite-population sampling, concept drift\end{IEEEkeywords}
 
@@ -72,6 +21,8 @@ Replacing a fraud model requires evidence about cases the current model may neve
 Consider a service that can investigate one payment in every hundred. A replacement classifier produces a different list of suspicious payments. The team has a practical decision to make before the next list arrives. Some disputed cases may take days to resolve. Others will never be investigated if the service follows only its current recommendations. A change in the average score can prompt an investigation, but it reveals little about which list contains more fraud.
 
 NetSecOps implements the decision from the first paired prediction to the first prediction issued by the replacement. We study the value of switching after competent initial selection, the cost of demanding statistical evidence, and the effect of the review policy on later learning. We also measure what the serving implementation does when several clients submit transactions during model management. An operational demonstration and a retrospective policy experiment answer different questions: one can verify that the estimator changed, while the other can compare the resulting alert list with alternatives on the same payments.
+
+\textit{Research gap and contributions.} Improving a classifier or detecting drift does not by itself establish that replacing the serving model improves fraud capture when verified labels are restricted to a selected queue. We address this decision problem through (i) a fixed-budget, disagreement-based comparison with explicit sampling support; (ii) an evidence-gated lifecycle linking paired predictions, feedback and subsequent model activation; and (iii) a controlled evaluation of replacement policies, including the costs of unnecessary switches and delayed adaptation. The contribution is the integration and evaluation of these elements, not a new estimator or a claim of universal superiority.
 
 \section{Basic Principle of Operation}
 The active model issues the risk score consumed by the service. A shadow model scores the same input without affecting that response. At a block boundary the service ranks the payments under each model. Investigators keep a prefix of the active queue and spend some remaining reviews on cases where the two lists differ. The service stores the analyst's judgement and its availability time alongside the original prediction ID. A verified revision can inform the next decision. When enough evidence accumulates within an eligible closed block, the service validates the proposed artifact and activates it. An inconclusive comparison leaves the current estimator serving requests.
@@ -89,10 +40,26 @@ SCARFF models the distinction between rapid investigator feedback and later frau
 
 ChaCha is a close precedent for maintaining a champion and comparing challengers online under computational constraints~\cite{wu2021chacha}. Its loss-feedback setting differs from a fixed-capacity queue in which investigators verify selected rows. Adaptive random forests and dynamic weighted ensembles update components or expert weights as evidence changes~\cite{arf2017,lu2017dwm}. Our service replaces one complete, versioned pipeline and can restore its predecessor. A direct benchmark against an ensemble observing every label would give the methods different information. We compare alternative decision rules on the same candidate pool and label budget.
 
+Recent fraud research has addressed complementary problems. Graph-based financial forensics, camouflage resistance and imbalanced graph learning improve the representation or classification of suspicious entities~\cite{weber2019,dou2020caregnn,liu2021pcgnn}; temporal graph networks model evolving interactions~\cite{rossi2020tgn}. Al Lawati et al.~\cite{lawati2025} combine adaptive windowing and drift detection with fraud classification. Shi and Tang~\cite{shi2026stcgnn} incorporate uncertainty into temporal graph-based fraud scoring, while Gupta et al.~\cite{dhaka2026gct} combine structural and temporal representations for transaction classification. Reviews of temporal graph anomaly detection and explainable financial AI provide broader context~\cite{aresrobledo2026gnnslr,khoozani2026financialai}. These approaches address detection, adaptation or explanation; our question is whether an already available challenger warrants replacement given a restricted label budget.
+
 Learning to defer trains a classifier and a rejection rule to assign individual decisions to an expert~\cite{mozannar2020}. Here the investigator supplies a label that may change the model serving later transactions. Active model comparison, active testing and variance-aware acquisition address different ways of using limited labels efficiently~\cite{sawade2012,kossen2021,hara2024}. We use inclusion probabilities to compare two finite ranked lists and then follow what happens to the next queue when the comparison changes the serving model. The contribution is the working lifecycle and its empirical evaluation. The experiments provide no claim of a new general-purpose estimator or superiority over the published systems.
 
+\begin{table}[tb]
+\caption{Qualitative comparison of research objectives (not a performance benchmark).}\label{tab:related}
+\centering\footnotesize
+\begin{tabular}{@{}p{.30\columnwidth}p{.33\columnwidth}p{.27\columnwidth}@{}}
+\toprule
+Approach & Main objective & Distinction here\\\midrule
+SCARFF / active learning~\cite{scarff2018,carcillo2018} & Streaming detection and label acquisition & Evidence for replacement\\
+ChaCha / ARF~\cite{wu2021chacha,arf2017} & Online selection or adaptation & Restricted review budget\\
+Active testing~\cite{kossen2021,hara2024} & Efficient evaluation & Effect on later queues\\
+Drift-aware detection~\cite{lawati2025} & Detect and adapt to drift & Direct queue-gain test\\
+Temporal graph models~\cite{shi2026stcgnn,dhaka2026gct} & Improve fraud scoring & Compare fixed candidates\\\bottomrule
+\end{tabular}
+\end{table}
+
 \section{System Design}
-The workstation receives an amount, IPv4 address, UTC event timestamp and transaction identifier. Six deterministic features encode amount, address components and time. The service looks up the active version, scores the input with both pipelines and commits the paired record to SQLite. An exact retry returns the original prediction even if the active model has since changed. Conflicting reuse of the identifier fails. Preprocessing is part of the fitted pipeline. The historical adapters use different contracts: the 17-field IEEE-CIS model and anonymised European card models cannot consume a local six-feature request.
+The following design describes the local research prototype and its evaluation fixtures, rather than a claim that every feature of the broader NetSecOps application is production-ready. The workstation receives an amount, IPv4 address, UTC event timestamp and transaction identifier. Six deterministic features encode amount, address components and time. The service looks up the active version, scores the input with both pipelines and commits the paired record to SQLite. An exact retry returns the original prediction even if the active model has since changed. Conflicting reuse of the identifier fails. Preprocessing is part of the fitted pipeline. The historical adapters use different contracts: the 17-field IEEE-CIS model and anonymised European card models cannot consume a local six-feature request.
 
 Training creates a candidate. A checksum, feature schema, class order and smoke prediction are checked before it can become active. A write transaction retires the incumbent, activates the replacement and stores the transition together. A unique index enforces at most one active row. Rollback verifies the caller's expected version and validates the preceding model. This protects subsequent scoring from a stale administrative command. During fitting the currently active version remains available. Figure~\ref{fig:life} shows the states that carry operational consequences.
 
@@ -115,6 +82,19 @@ A sampled case represents the reciprocal of its inclusion probability. An unrevi
 
 Greedy switching acts when the estimate exceeds 0.01. The statistical rule inverts hypergeometric tails separately for the two residual fraud totals. It subtracts the upper incumbent-only total from the lower challenger-only total, adds the known prefix and divides by capacity. Only a lower limit strictly above 0.01 permits promotion. At the implemented two-stratum tail allocation the lower limit spends at most 0.025 one-sided error for a fixed pair and completed block. It says nothing directly about an unseen period. Each model's stable ranking costs $O(N_b\log N_b)$ time and $O(N_b)$ working space. The generated queue stores only $K_b$ selected identifiers alongside the durable paired predictions.
 
+\begin{figure}[tb]
+\small\hrule\vspace{3pt}
+\textbf{Algorithm 1: Evidence-gated replacement}\\
+\textit{Input:} closed block, incumbent $a$, challenger $c$, budget $K_b$.\\
+1. Rank paired predictions and form signed disagreements.\\
+2. Retain the incumbent prefix; randomly audit the remaining disagreement strata within the budget.\\
+3. If required labels are not mature or sampling support is insufficient, retain $a$.\\
+4. Compute the known prefix and stratum bounds; form the lower gain limit $L_b$.\\
+5. If $L_b>0.01$ and the candidate passes validation, activate $c$ for subsequent scoring; otherwise retain $a$.\\
+6. Record the decision and version provenance.
+\vspace{3pt}\hrule
+\end{figure}
+
 \section{Human Review and Delayed Supervision}
 A review has two uses. It resolves a payment and, when appropriately sampled, helps compare models. We record both the number of frauds in the active list and the number among the payments actually investigated. These can differ at exactly the same workload. A provisional judgement stays pending. The latest mature verified revision for each prediction enters label-dependent monitoring. A corrected label leaves the original score and version intact.
 
@@ -135,6 +115,8 @@ In each trajectory, the active state persists across periods. With three models,
 \textit{Comparators.} Alongside fixed deployment, greedy selection and the directional confidence bound, we test a three-point switching threshold, a two-fraud minimum with one-boundary cooldown, and a recent-window rule. The latter requires lower limits from two consecutive comparisons of the same ordered pair to average above one point. It resets after replacement. It targets mean past gain and has no anytime guarantee. In small fitted-model simulations we also apply the earlier one-sided exact likelihood test at 0.025 using precisely the same draw. Its enumeration cost grows with the stratum sizes. These are prespecified alternatives, without outcome-driven threshold tuning.
 
 \textit{Simulations.} Twenty-four independent seeds each generate two separately fitted logistic models, 500 development cases and eight later periods of 600 transactions. Six covariates include informative and irrelevant features, a nonlinear interaction and a heavy-tailed amount. The generator varies the weight given to the two models' informative features, prevalence, reporting errors and availability. Twelve reviews per period make source-period gain discrete in steps of 8.33 points. A separate constructed-list experiment therefore resolves the one-point boundary. It uses 200 slots, 120 shared recommendations, 80 exclusive recommendations per model and 40 independent seeds. Full configuration and every regime appear in the supplement. The older transparent sign reversal and the 20-per-100 HTTP fixture are retained as functional controls.
+
+\textit{Design choices.} Fraud capture at fixed alert capacity measures the number of frauds a ranking can expose without increasing investigation workload. The one-point margin defines a practical gain of one fraud per hundred slots; the 2.5\% one-sided error allocation controls a fixed-block comparison, not an entire trajectory. The 20\% and 50\% reserves explore different review allocations. The 100 audit draws and 24 fitted-model seeds quantify variability within the specified experiments; these settings and the minimum of 20 verified outcomes are study design choices, not universally optimal parameters.
 
 \section{Adaptive System Evaluation}
 \begin{table*}[t]\centering\caption{Four-period historical replay, 100 complete trajectories per cell. Detection columns count frauds in active lists. Changes is the mean number of applied greedy switches. Yield counts frauds in the bound policy's actual reviews.}\label{tab:history}
@@ -169,6 +151,8 @@ The real evaluation periods were previously inspected, making the new historical
 
 \section{Conclusion}
 NetSecOps can retain review provenance, fit a new candidate, activate it and restore its predecessor. In the strongest historical comparison, switching added no detections beyond competent initial model selection. Confidence requirements reduced unnecessary changes near equality and sometimes missed much of the value of a sustained improvement. A deployment decision should therefore be evaluated on what it does to later queues, including the cost of continuing to use the current model while waiting for labels.
+
+\textit{Future work.} Further studies should examine independent chronological panels, realistic distributions of investigator delay and disagreement, and longer decision horizons. Prospective evaluation could assess how review costs and financial recovery change the preferred replacement threshold.
 
 \input{main-references.tex}
 \end{document}
